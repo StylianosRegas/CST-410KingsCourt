@@ -131,7 +131,7 @@ namespace KingsCourt.UnityLayer
             var ert = (RectTransform)effectLabel.transform;
             ert.anchorMin = new Vector2(0, 1); ert.anchorMax = new Vector2(1, 1); ert.pivot = new Vector2(.5f, 1);
             ert.anchoredPosition = new Vector2(0, -(HeaderH + ArtH + TypeH)); ert.sizeDelta = new Vector2(0, EffectH);
-            UiKit.Stretch(ert, 10, 0, 10, 0);
+            ert.sizeDelta = new Vector2(-20, EffectH);   // 10px side padding; Stretch() here would cover the whole card
             effectLabel.resizeTextForBestFit = true; effectLabel.resizeTextMinSize = 9; effectLabel.resizeTextMaxSize = 16;
 
             // Zone 6: footer (5mm) - the card's id, so a physical salvaged card numbered to match can be
@@ -140,7 +140,7 @@ namespace KingsCourt.UnityLayer
             var frt = (RectTransform)footerLabel.transform;
             frt.anchorMin = new Vector2(0, 1); frt.anchorMax = new Vector2(1, 1); frt.pivot = new Vector2(.5f, 1);
             frt.anchoredPosition = new Vector2(0, -(HeaderH + ArtH + TypeH + EffectH)); frt.sizeDelta = new Vector2(0, FooterH);
-            UiKit.Stretch(frt, 8, 1, 8, 1);
+            frt.sizeDelta = new Vector2(-16, FooterH - 2);
 
             var bp = UiKit.Box(visual, "BackPattern", new Color(.85f, .7f, .25f));
             bp.sizeDelta = new Vector2(62, 62);
