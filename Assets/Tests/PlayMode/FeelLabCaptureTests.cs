@@ -39,6 +39,14 @@ namespace KingsCourt.Tests
             yield return Strip<RoleRevealMoment>(cam, rt, dir, "2_reveal");
             yield return Strip<JesterWinMoment>(cam, rt, dir, "3_win");
 
+            // Bag test, second version: everything at once. Captured on the first frames after the trigger.
+            var reveal = Object.FindAnyObjectByType<RoleRevealMoment>(FindObjectsInactive.Include);
+            Time.timeScale = .1f;
+            reveal.PlayAllAtOnce();
+            yield return null;
+            yield return null;
+            Save(cam, rt, Path.Combine(dir, "2_reveal_ALT_ALL_AT_ONCE.png"));
+
             cam.targetTexture = null;
             Object.Destroy(rt);
         }
