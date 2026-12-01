@@ -218,9 +218,13 @@ namespace KingsCourt.UnityLayer
                         new Layer(ink, Bar(.24f, .24f, .76f, .76f, .07f)),
                     };
                 case CardCategory.Reveal: // eye
+                    // Two equal circles overlapping always make a lens taller than it is wide along the
+                    // line joining their centers (the vesica piscis is tall, not wide) - offsetting the
+                    // centers sideways (as this used to) draws a tall teardrop, not a wide eye. Offsetting
+                    // them vertically instead makes the lens wide, which is what an eye actually looks like.
                     return new[]
                     {
-                        new Layer(ink, (x, y) => Disc(.32f, .5f, .34f)(x, y) && Disc(.68f, .5f, .34f)(x, y)),
+                        new Layer(ink, (x, y) => Disc(.5f, .32f, .34f)(x, y) && Disc(.5f, .68f, .34f)(x, y)),
                         new Layer(new Color(.1f, .09f, .09f), Disc(.5f, .5f, .1f)),
                     };
                 case CardCategory.Cards: // stack of two cards
