@@ -20,7 +20,13 @@ namespace KingsCourt.Tests
         public void SetUp() { GameSettings.PaceMultiplier = 0f; GameSettings.FillWithBots = true; }
 
         [TearDown]
-        public void TearDown() { GameSettings.PaceMultiplier = 1f; }
+        public void TearDown()
+        {
+            GameSettings.PaceMultiplier = 1f;
+            sayYes = false;
+            // Tests that load the shipped scene must not leave its controller behind for the next one.
+            foreach (var c in Object.FindObjectsByType<GameController>(FindObjectsInactive.Include)) Object.DestroyImmediate(c.gameObject);
+        }
 
         [UnityTest]
         public IEnumerator FullGame_BuiltInCode() { yield return PlayWholeGame(null); }
@@ -28,7 +34,37 @@ namespace KingsCourt.Tests
         [UnityTest]
         public IEnumerator FullGame_ShippedScene() { yield return PlayWholeGame("KingsCourtTable"); }
 
+        // T-01: every role (revealed, saying YES to abilities) must get through its decision panels.
+        [UnityTest]
+        public IEnumerator EveryRole_ShippedScene([Values] KingsCourt.Core.Role role)
+        {
+            SceneManager.LoadScene("KingsCourtTable");
+            yield return null;
+            yield return null;
+            var controller = Object.FindAnyObjectByType<GameController>();
+            var session = new GameSession(8, 0, 40 + (int)role, controller.Pacer);
+            session.Game.AdminSetRole(0, role);
+            session.Game.AdminReveal(0);
+            controller.BeginWith(session);
+            yield return null;
+            sayYes = true;
+
+            int decisions = 0;
+            float deadline = Time.realtimeSinceStartup + 120f;
+            while (!Active("GameOver"))
+            {
+                Assert.Less(Time.realtimeSinceStartup, deadline, role + " stuck after " + decisions + " decisions, round " + session.Game.Round);
+                var panel = Find("DecisionPanel");
+                if (panel != null && panel.gameObject.activeInHierarchy && Act(panel)) decisions++;
+                yield return null;
+            }
+            Assert.Greater(decisions, 0, role + " never had a decision");
+            Assert.GreaterOrEqual(session.Game.Round, 2, "fewer than two turns: " + session.Game.Result + " | " + string.Join(" / ", session.Game.Log));
+        }
+
         // ------------------------------------------------------------------
+
+        private bool sayYes;
 
         private IEnumerator PlayWholeGame(string sceneName)
         {
@@ -113,7 +149,7 @@ namespace KingsCourt.Tests
             if (yesNo != null)
             {
                 var buttons = yesNo.GetComponentsInChildren<Button>();
-                if (buttons.Length > 0) { Click(buttons[buttons.Length - 1].gameObject); return true; }   // "NOT NOW"
+                if (buttons.Length > 0) { Click(buttons[sayYes ? 0 : buttons.Length - 1].gameObject); return true; }   // "NOT NOW" unless sayYes
             }
             return false;
         }
