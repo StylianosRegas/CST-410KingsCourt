@@ -7,6 +7,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
+using TMPro;
 
 namespace KingsCourt.Tests
 {
@@ -64,6 +65,14 @@ namespace KingsCourt.Tests
 
         // ------------------------------------------------------------------
 
+        [Test]
+        public void StyleAssetsExist()   // run KingsCourt.EditorTools.StyleSetup.Run once if this fails
+        {
+            Assert.IsNotNull(Resources.Load<Palette>("Palette"), "Resources/Palette missing");
+            Assert.IsNotNull(UiKit.Regular, "Atkinson TMP font missing");
+            Assert.IsNotNull(UiKit.Regular.fontWeightTable[7].regularTypeface, "Bold not in the weight table");
+        }
+
         private bool sayYes;
 
         private IEnumerator PlayWholeGame(string sceneName)
@@ -113,7 +122,7 @@ namespace KingsCourt.Tests
                         yield return null;
                         var toast = Find("Toast");
                         Assert.IsTrue(toast != null && toast.gameObject.activeInHierarchy, "clicking a card out of turn showed no refusal");
-                        Assert.IsNotEmpty(toast.GetComponentInChildren<Text>().text);
+                        Assert.IsNotEmpty(toast.GetComponentInChildren<TMP_Text>().text);
                         checkedRefusal = true;
                     }
                 }
@@ -122,7 +131,7 @@ namespace KingsCourt.Tests
 
             Assert.Greater(decisions, 0, "the human never had a decision to make");
             var over = Find("GameOver");
-            Assert.IsNotEmpty(over.GetComponentsInChildren<Text>().First().text, "game over panel is empty");
+            Assert.IsNotEmpty(over.GetComponentsInChildren<TMP_Text>().First().text, "game over panel is empty");
         }
 
         /// <summary>One UI action per frame. Returns true when a choice was actually sent.</summary>

@@ -14,6 +14,7 @@ namespace KingsCourt.EditorTools
         {
             Directory.CreateDirectory("Assets/Prefabs");
             var canvas = new GameObject("PrefabCanvas", typeof(RectTransform), typeof(Canvas));
+            CardView.Prefab = null;   // otherwise Create() would only copy the old prefab
             var cv = CardView.Create(canvas.transform, "CardView");
             cv.Set(new ActionCard(0, ActionEffect.ExecuteAdvisor, "Execute an advisor"));
             PrefabUtility.SaveAsPrefabAsset(cv.gameObject, "Assets/Prefabs/CardView.prefab");

@@ -1,5 +1,6 @@
 using System;
 using KingsCourt.Core;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -16,14 +17,13 @@ namespace KingsCourt.UnityLayer
         // Build 6: proportions measured from the physical poker-size card (63 x 88 mm, see Downloads'
         // "Card Anatomy Workshop" template) - 196px wide keeps the existing hand layout untouched, height
         // follows the real 63:88 aspect ratio instead of the old, uncalibrated 196x280.
-        public const float Width = 196f;
-        public const float Height = 274f;  // 196 * (88/63)
+        public const float Width = 220f;
+        public const float Height = 308f;  // 220 * (88/63)
 
-        // Zone heights in px. The 3mm card margin is already the Body box's own 6px inset (see Build()),
-        // so these five zones are scaled to fill exactly what's left inside it: Height-12=262px for the
-        // template's 12+34+6+25+5=82mm of header+art+type+effect+footer, i.e. 262/82 = 3.195 px/mm.
-        private const float HeaderH = 38f, ArtH = 109f, TypeH = 19f, EffectH = 80f, FooterH = 16f;
-        private const float CostW = 42f;
+        // Zone heights in px, filling Height - 12 (the 6px margin). Sized so the longest card text fits
+        // at UiKit.Small (6 lines) and the longest title fits on 2.
+        private const float HeaderH = 52f, ArtH = 62f, TypeH = 26f, EffectH = 156f;
+        private const float CostW = 22f;
 
         public ActionCard Card { get; private set; }
         public int Index;
@@ -31,7 +31,7 @@ namespace KingsCourt.UnityLayer
 
         [SerializeField] private RectTransform visual;
         [SerializeField] private Image glow, border, body, header, artBg, artIcon;
-        [SerializeField] private Text nameLabel, costLabel, typeLabel, effectLabel, footerLabel;
+        [SerializeField] private TMP_Text nameLabel, costLabel, typeLabel, effectLabel, footerLabel;
         [SerializeField] private Image backPattern;
         private bool selected, playable = true, hover, faceDown;
 
@@ -40,15 +40,15 @@ namespace KingsCourt.UnityLayer
 
         private float lift, scale = 1f;
 
+        // Colours repeat across categories; the art icon's shape and the type line tell them apart.
         public static Color CategoryColor(CardCategory c)
         {
             switch (c)
             {
-                case CardCategory.Execute: return new Color(.70f, .14f, .17f);
-                case CardCategory.Reveal: return new Color(.16f, .40f, .72f);
-                case CardCategory.Cards: return new Color(.18f, .55f, .33f);
-                case CardCategory.NextRound: return new Color(.48f, .31f, .69f);
-                default: return new Color(.78f, .46f, .10f);
+                case CardCategory.Execute:
+                case CardCategory.NextRound: return UiKit.Ink;
+                case CardCategory.Cards: return UiKit.Dominant;
+                default: return UiKit.Secondary;
             }
         }
 
@@ -63,7 +63,7 @@ namespace KingsCourt.UnityLayer
             var root = UiKit.Rect(parent, name);
             root.sizeDelta = new Vector2(Width, Height);
             var hit = root.gameObject.AddComponent<Image>();      // invisible hit area so lifting does not flicker hover
-            hit.color = new Color(0, 0, 0, 0);
+            hit.color = UiKit.Fade(UiKit.Ink, 0f);
             var cv = root.gameObject.AddComponent<CardView>();
             cv.Build();
             var le = root.gameObject.AddComponent<LayoutElement>();
@@ -80,12 +80,12 @@ namespace KingsCourt.UnityLayer
             visual.sizeDelta = new Vector2(Width, Height);
             visual.anchoredPosition = Vector2.zero;
 
-            var g = UiKit.Box(visual, "Glow", new Color(1f, .85f, .25f, 0f));
+            var g = UiKit.Box(visual, "Glow", UiKit.Fade(UiKit.Accent, 0f));
             UiKit.Stretch(g, -14, -14, -14, -14);
             glow = g.GetComponent<Image>();
             glow.raycastTarget = false;
 
-            var b = UiKit.Box(visual, "Border", new Color(.1f, .09f, .09f));
+            var b = UiKit.Box(visual, "Border", UiKit.Ink);
             UiKit.Stretch(b);
             border = b.GetComponent<Image>();
             border.raycastTarget = false;
@@ -96,19 +96,18 @@ namespace KingsCourt.UnityLayer
             body.raycastTarget = false;
 
             // Zone 1+2: header band (12mm) - name on the left, cost on the right, same row.
-            var h = UiKit.Box(bd, "Header", Color.gray);
+            var h = UiKit.Box(bd, "Header", UiKit.Ink);
             h.anchorMin = new Vector2(0, 1); h.anchorMax = new Vector2(1, 1); h.pivot = new Vector2(.5f, 1);
             h.anchoredPosition = new Vector2(0, -0f); h.sizeDelta = new Vector2(0, HeaderH);
             header = h.GetComponent<Image>();
             header.raycastTarget = false;
-            nameLabel = UiKit.Label(h, "", 18, Color.white, TextAnchor.MiddleLeft, FontStyle.Bold);
-            UiKit.Stretch((RectTransform)nameLabel.transform, 6, 2, CostW + 4, 2);
-            nameLabel.resizeTextForBestFit = true; nameLabel.resizeTextMinSize = 11; nameLabel.resizeTextMaxSize = 18;
-            costLabel = UiKit.Label(h, "", 14, new Color(1f, 1f, 1f, .85f), TextAnchor.MiddleRight, FontStyle.Bold);
+            nameLabel = UiKit.Label(h, "", UiKit.Small, UiKit.Paper, TextAnchor.MiddleLeft, FontStyle.Bold);
+            UiKit.Stretch((RectTransform)nameLabel.transform, 6, 0, CostW + 4, 0);
+            costLabel = UiKit.Label(h, "", UiKit.Small, UiKit.Paper, TextAnchor.MiddleRight, FontStyle.Bold);
             UiKit.Place((RectTransform)costLabel.transform, new Vector2(1, .5f), new Vector2(1, .5f), new Vector2(-6, 0), new Vector2(CostW, HeaderH - 8));
 
             // Zone 3: art window (34mm) - the card's category icon, same icon everywhere that category appears.
-            var art = UiKit.Box(bd, "Art", new Color(0, 0, 0, .06f));
+            var art = UiKit.Box(bd, "Art", UiKit.Fade(UiKit.Ink, .06f));
             art.anchorMin = new Vector2(0, 1); art.anchorMax = new Vector2(1, 1); art.pivot = new Vector2(.5f, 1);
             art.anchoredPosition = new Vector2(0, -(HeaderH)); art.sizeDelta = new Vector2(0, ArtH);
             artBg = art.GetComponent<Image>();
@@ -120,29 +119,24 @@ namespace KingsCourt.UnityLayer
             artIcon.preserveAspect = true;
             artIcon.raycastTarget = false;
 
-            // Zone 4: type line (6mm).
-            typeLabel = UiKit.Label(bd, "", 11, new Color(.4f, .36f, .33f), TextAnchor.MiddleCenter, FontStyle.Bold);
+            // Zone 4: type line, with the card's id at the right so a numbered physical card can be paired with it.
+            typeLabel = UiKit.Label(bd, "", UiKit.Small, UiKit.Ink, TextAnchor.MiddleLeft, FontStyle.Bold);
             var trt = (RectTransform)typeLabel.transform;
             trt.anchorMin = new Vector2(0, 1); trt.anchorMax = new Vector2(1, 1); trt.pivot = new Vector2(.5f, 1);
-            trt.anchoredPosition = new Vector2(0, -(HeaderH + ArtH)); trt.sizeDelta = new Vector2(0, TypeH);
+            trt.anchoredPosition = new Vector2(0, -(HeaderH + ArtH)); trt.sizeDelta = new Vector2(-12, TypeH);
 
-            // Zone 5: effect box (25mm).
-            effectLabel = UiKit.Label(bd, "", 14, UiKit.Ink, TextAnchor.UpperCenter);
-            var ert = (RectTransform)effectLabel.transform;
-            ert.anchorMin = new Vector2(0, 1); ert.anchorMax = new Vector2(1, 1); ert.pivot = new Vector2(.5f, 1);
-            ert.anchoredPosition = new Vector2(0, -(HeaderH + ArtH + TypeH)); ert.sizeDelta = new Vector2(0, EffectH);
-            ert.sizeDelta = new Vector2(-20, EffectH);   // 10px side padding; Stretch() here would cover the whole card
-            effectLabel.resizeTextForBestFit = true; effectLabel.resizeTextMinSize = 9; effectLabel.resizeTextMaxSize = 16;
-
-            // Zone 6: footer (5mm) - the card's id, so a physical salvaged card numbered to match can be
-            // paired with it the same way Card Faces pairs a numbered card to a Padlet post.
-            footerLabel = UiKit.Label(bd, "", 10, new Color(.55f, .5f, .46f), TextAnchor.MiddleRight);
+            footerLabel = UiKit.Label(bd, "", UiKit.Small, UiKit.Ink, TextAnchor.MiddleRight);
             var frt = (RectTransform)footerLabel.transform;
             frt.anchorMin = new Vector2(0, 1); frt.anchorMax = new Vector2(1, 1); frt.pivot = new Vector2(.5f, 1);
-            frt.anchoredPosition = new Vector2(0, -(HeaderH + ArtH + TypeH + EffectH)); frt.sizeDelta = new Vector2(0, FooterH);
-            frt.sizeDelta = new Vector2(-16, FooterH - 2);
+            frt.anchoredPosition = trt.anchoredPosition; frt.sizeDelta = trt.sizeDelta;
 
-            var bp = UiKit.Box(visual, "BackPattern", new Color(.85f, .7f, .25f));
+            // Zone 5: effect box.
+            effectLabel = UiKit.Label(bd, "", UiKit.Small, UiKit.Ink, TextAnchor.UpperCenter);
+            var ert = (RectTransform)effectLabel.transform;
+            ert.anchorMin = new Vector2(0, 1); ert.anchorMax = new Vector2(1, 1); ert.pivot = new Vector2(.5f, 1);
+            ert.anchoredPosition = new Vector2(0, -(HeaderH + ArtH + TypeH)); ert.sizeDelta = new Vector2(-8, EffectH);   // 4px side padding
+
+            var bp = UiKit.Box(visual, "BackPattern", UiKit.Paper);
             bp.sizeDelta = new Vector2(62, 62);
             bp.anchorMin = bp.anchorMax = new Vector2(.5f, .5f);
             bp.localRotation = Quaternion.Euler(0, 0, 45);
@@ -155,7 +149,7 @@ namespace KingsCourt.UnityLayer
         {
             Card = card;
             faceDown = showBack || card == null;
-            body.color = faceDown ? new Color(.55f, .12f, .16f) : UiKit.Paper;
+            body.color = faceDown ? UiKit.Dominant : UiKit.Paper;
             header.gameObject.SetActive(!faceDown);
             artBg.gameObject.SetActive(!faceDown);
             typeLabel.gameObject.SetActive(!faceDown);
@@ -168,10 +162,10 @@ namespace KingsCourt.UnityLayer
             header.color = catColor;
             nameLabel.text = CardInfo.Title(card.Effect);
             costLabel.text = "1"; // every action card costs the same: your one card-play slot for the round
-            artBg.color = Color.Lerp(catColor, UiKit.Paper, .82f);
+            artBg.color = UiKit.Fade(catColor, .18f);
             artIcon.sprite = SpriteFactory.CategoryIcon(cat);
             artIcon.color = catColor;
-            typeLabel.text = "ACTION · " + cat.ToString().ToUpperInvariant();
+            typeLabel.text = cat.ToString().ToUpperInvariant();
             effectLabel.text = card.Text;
             footerLabel.text = "#" + card.Id;
         }
@@ -197,11 +191,10 @@ namespace KingsCourt.UnityLayer
 
             // Selected: bright pulsing gold glow and gold frame. Others: normal frame, dimmed when not playable.
             float pulse = .65f + .35f * Mathf.Sin(Time.unscaledTime * 6f);
-            glow.color = new Color(1f, .85f, .25f, selected ? pulse : 0f);
-            border.color = selected ? UiKit.Gold : new Color(.1f, .09f, .09f);
-            float dim = playable || selected ? 1f : .55f;
-            body.color = faceDown ? new Color(.55f * dim, .12f * dim, .16f * dim) : new Color(UiKit.Paper.r * dim, UiKit.Paper.g * dim, UiKit.Paper.b * dim);
-            if (!faceDown) header.color = Color.Lerp(Color.black, CategoryColor(CardInfo.Category(Card.Effect)), dim);
+            glow.color = UiKit.Fade(UiKit.Accent, selected ? pulse : 0f);
+            border.color = selected ? UiKit.Accent : UiKit.Ink;
+            // Dimmed = see-through to the Ink border behind.
+            body.color = UiKit.Fade(faceDown ? UiKit.Dominant : UiKit.Paper, playable || selected ? 1f : .6f);
         }
 
         public void OnPointerClick(PointerEventData e) { if (Clicked != null) Clicked(this); }

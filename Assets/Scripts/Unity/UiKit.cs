@@ -1,4 +1,5 @@
 using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,21 +8,76 @@ namespace KingsCourt.UnityLayer
     /// <summary>Small helpers so screens can be built in code (no hand-made prefabs needed).</summary>
     public static class UiKit
     {
-        public static readonly Color Ink = new Color(.12f, .1f, .1f);
-        public static readonly Color Paper = new Color(.97f, .94f, .86f);
-        public static readonly Color Gold = new Color(1f, .82f, .25f);
-        public static readonly Color Night = new Color(.09f, .08f, .11f, .96f);
-        public static readonly Color Panel = new Color(.16f, .14f, .19f, .97f);
-        public static readonly Color Button = new Color(.55f, .18f, .2f);
-        public static readonly Color ButtonAlt = new Color(.25f, .27f, .36f);
-
-        private static Font font;
-        public static Font Font
+        private static Palette palette;
+        private static Palette Colors
         {
             get
             {
-                if (font == null) font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-                return font;
+                if (palette == null) palette = Resources.Load<Palette>("Palette");
+                if (palette == null) palette = ScriptableObject.CreateInstance<Palette>();   // same values as the asset
+                return palette;
+            }
+        }
+        public static Color Paper { get { return Colors.Paper; } }
+        public static Color Ink { get { return Colors.Ink; } }
+        public static Color Dominant { get { return Colors.Dominant; } }
+        public static Color Secondary { get { return Colors.Secondary; } }
+        public static Color Accent { get { return Colors.Accent; } }
+
+        /// <summary>The only way to make a variant of a palette colour: change its alpha.</summary>
+        public static Color Fade(Color c, float alpha) { c.a = alpha; return c; }
+
+        public const int Small = 20, Body = 26, Title = 44;
+        public const string FontFolder = "Fonts/";
+        public const string RegularName = "AtkinsonHyperlegible-Regular SDF", BoldName = "AtkinsonHyperlegible-Bold SDF";
+
+        private static TMP_FontAsset regular;
+        /// <summary>Atkinson Hyperlegible; Bold comes from this asset's weight table. Built by StyleSetup.</summary>
+        public static TMP_FontAsset Regular
+        {
+            get
+            {
+                if (regular == null) regular = Resources.Load<TMP_FontAsset>(FontFolder + RegularName);
+                return regular;
+            }
+        }
+
+        /// <summary>The TTF behind Regular, for the legacy InputField.</summary>
+        private static Font InputFont
+        {
+            get { return Regular != null && Regular.sourceFontFile != null ? Regular.sourceFontFile : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); }
+        }
+
+        /// <summary>State tints that only change alpha, so no new hue appears.</summary>
+        public static void Tints(Selectable s)
+        {
+            var colors = s.colors;
+            colors.normalColor = colors.selectedColor = Color.white;
+            colors.highlightedColor = Fade(Color.white, .85f);
+            colors.pressedColor = Fade(Color.white, .7f);
+            colors.disabledColor = Fade(Color.white, .45f);
+            s.colors = colors;
+        }
+
+        /// <summary>Lets a box grow downward (from its pivot) to fit the wrapped text inside it.</summary>
+        public static void AutoHeight(RectTransform rt, int padX, int padY)
+        {
+            var v = rt.gameObject.AddComponent<VerticalLayoutGroup>();
+            v.padding = new RectOffset(padX, padX, padY, padY);
+            v.childControlWidth = true; v.childControlHeight = true; v.childForceExpandHeight = false;
+            rt.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        }
+
+        private static TextAlignmentOptions Align(TextAnchor a)
+        {
+            switch (a)
+            {
+                case TextAnchor.UpperLeft: return TextAlignmentOptions.TopLeft;
+                case TextAnchor.UpperCenter: return TextAlignmentOptions.Top;
+                case TextAnchor.MiddleLeft: return TextAlignmentOptions.Left;
+                case TextAnchor.MiddleRight: return TextAlignmentOptions.Right;
+                case TextAnchor.LowerLeft: return TextAlignmentOptions.BottomLeft;
+                default: return TextAlignmentOptions.Center;
             }
         }
 
@@ -64,35 +120,46 @@ namespace KingsCourt.UnityLayer
             rt.sizeDelta = size;
         }
 
-        public static Text Label(Transform parent, string text, int size, Color color, TextAnchor anchor = TextAnchor.MiddleCenter, FontStyle style = FontStyle.Normal)
+        public static TMP_Text Label(Transform parent, string text, int size, Color color, TextAnchor anchor = TextAnchor.MiddleCenter, FontStyle style = FontStyle.Normal)
         {
             var rt = Rect(parent, "Text");
-            var t = rt.gameObject.AddComponent<Text>();
-            t.font = Font;
+            var t = rt.gameObject.AddComponent<TextMeshProUGUI>();
+            if (Regular != null) t.font = Regular;
             t.text = text;
             t.fontSize = size;
             t.color = color;
-            t.alignment = anchor;
-            t.fontStyle = style;
-            t.horizontalOverflow = HorizontalWrapMode.Wrap;
-            t.verticalOverflow = VerticalWrapMode.Overflow;
+            t.alignment = Align(anchor);
+            t.fontStyle = style == FontStyle.Bold ? FontStyles.Bold : FontStyles.Normal;
+            t.textWrappingMode = TextWrappingModes.Normal;
+            t.overflowMode = TextOverflowModes.Overflow;
             t.raycastTarget = false;
             return t;
         }
 
-        public static Button MakeButton(Transform parent, string text, Color bg, Action onClick, int fontSize = 30, Vector2? size = null)
+        private static Text LegacyText(Transform parent, string text, int size, Color color)
+        {
+            var rt = Rect(parent, "Text");
+            var t = rt.gameObject.AddComponent<Text>();
+            t.font = InputFont;
+            t.text = text;
+            t.fontSize = size;
+            t.color = color;
+            t.alignment = TextAnchor.MiddleCenter;
+            t.horizontalOverflow = HorizontalWrapMode.Wrap;
+            t.verticalOverflow = VerticalWrapMode.Overflow;
+            t.raycastTarget = false;
+            Stretch(rt, 12, 6, 12, 6);
+            return t;
+        }
+
+        public static Button MakeButton(Transform parent, string text, Color bg, Action onClick, int fontSize = Body, Vector2? size = null)
         {
             var rt = Box(parent, "Button " + text, bg);
             if (size.HasValue) rt.sizeDelta = size.Value;
             var btn = rt.gameObject.AddComponent<Button>();
-            var colors = btn.colors;
-            colors.normalColor = Color.white;
-            colors.highlightedColor = new Color(1.15f, 1.15f, 1.15f);
-            colors.pressedColor = new Color(.75f, .75f, .75f);
-            colors.disabledColor = new Color(.5f, .5f, .5f, .6f);
-            btn.colors = colors;
+            Tints(btn);
             btn.targetGraphic = rt.GetComponent<Image>();
-            var label = Label(rt, text, fontSize, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
+            var label = Label(rt, text, fontSize, Paper, TextAnchor.MiddleCenter, FontStyle.Bold);
             Stretch((RectTransform)label.transform, 8, 4, 8, 4);
             if (onClick != null) btn.onClick.AddListener(() => onClick());
             var le = rt.gameObject.AddComponent<LayoutElement>();
@@ -102,7 +169,7 @@ namespace KingsCourt.UnityLayer
 
         public static void SetButtonText(Button b, string text)
         {
-            var t = b.GetComponentInChildren<Text>();
+            var t = b.GetComponentInChildren<TMP_Text>();
             if (t != null) t.text = text;
         }
 
@@ -141,13 +208,16 @@ namespace KingsCourt.UnityLayer
 
         public static InputField Input(Transform parent, string placeholder, int fontSize, int maxChars)
         {
-            var rt = Box(parent, "Input", new Color(1, 1, 1, .95f));
+            var rt = Box(parent, "Input", Fade(Paper, .95f));
             var field = rt.gameObject.AddComponent<InputField>();
-            var text = Label(rt, "", fontSize, Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
+            rt.gameObject.AddComponent<Outline>().effectColor = Ink;
+            var text = LegacyText(rt, "", fontSize, Ink);
             text.supportRichText = false;
-            Stretch((RectTransform)text.transform, 12, 6, 12, 6);
-            var ph = Label(rt, placeholder, fontSize, new Color(.5f, .5f, .5f), TextAnchor.MiddleCenter, FontStyle.Italic);
-            Stretch((RectTransform)ph.transform, 12, 6, 12, 6);
+            var ph = LegacyText(rt, placeholder, fontSize, Fade(Ink, .6f));
+            Tints(field);
+            field.selectionColor = Fade(Secondary, .35f);
+            field.customCaretColor = true;
+            field.caretColor = Ink;
             field.textComponent = text;
             field.placeholder = ph;
             field.characterLimit = maxChars;
@@ -159,16 +229,17 @@ namespace KingsCourt.UnityLayer
         {
             var row = HStack(parent, "Toggle " + label, 16, TextAnchor.MiddleLeft);
             Size(row, 900, 64);
-            var boxRt = Box(row.transform, "Box", new Color(.3f, .3f, .38f));
+            var boxRt = Box(row.transform, "Box", Ink);
             Size(boxRt, 56, 56);
-            var check = Box(boxRt, "Check", Gold);
+            var check = Box(boxRt, "Check", Accent);
             Stretch(check, 8, 8, 8, 8);
             var toggle = row.gameObject.AddComponent<Toggle>();
+            Tints(toggle);
             toggle.targetGraphic = boxRt.GetComponent<Image>();
             toggle.graphic = check.GetComponent<Image>();
             toggle.isOn = on;
             toggle.onValueChanged.AddListener(v => { if (changed != null) changed(v); });
-            var t = Label(row.transform, label, 30, Color.white, TextAnchor.MiddleLeft);
+            var t = Label(row.transform, label, Body, Ink, TextAnchor.MiddleLeft);
             Size(t, 780, 56);
             return toggle;
         }

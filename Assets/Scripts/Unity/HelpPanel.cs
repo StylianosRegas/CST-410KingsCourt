@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using KingsCourt.Core;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -11,26 +12,27 @@ namespace KingsCourt.UnityLayer
     {
         public readonly RectTransform Root;
         private readonly RectTransform content;
-        private readonly Text tabHint;
+        private readonly TMP_Text tabHint;
 
         public HelpPanel(Transform canvas)
         {
-            Root = UiKit.Box(canvas, "HelpPanel", new Color(0, 0, 0, .93f));
+            Root = UiKit.Box(canvas, "HelpPanel", UiKit.Fade(UiKit.Ink, .6f));
             UiKit.Stretch(Root);
-            var card = UiKit.Box(Root, "Card", UiKit.Panel);
+            var card = UiKit.Box(Root, "Card", UiKit.Fade(UiKit.Paper, .98f));
+            card.gameObject.AddComponent<Outline>().effectColor = UiKit.Ink;
             UiKit.Place(card, new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(1400, 900));
 
-            var title = UiKit.Label(card, "HOW TO PLAY", 44, UiKit.Gold, TextAnchor.MiddleCenter, FontStyle.Bold);
+            var title = UiKit.Label(card, "HOW TO PLAY", UiKit.Title, UiKit.Dominant, TextAnchor.MiddleCenter, FontStyle.Bold);
             UiKit.Place((RectTransform)title.transform, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -20), new Vector2(900, 60));
 
             var tabs = UiKit.HStack(card, "Tabs", 14);
             UiKit.Place((RectTransform)tabs.transform, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -92), new Vector2(900, 60));
-            UiKit.MakeButton(tabs.transform, "The Round", UiKit.ButtonAlt, () => ShowRound(), 26, new Vector2(260, 56));
-            UiKit.MakeButton(tabs.transform, "Roles", UiKit.ButtonAlt, () => ShowRoles(), 26, new Vector2(260, 56));
-            UiKit.MakeButton(tabs.transform, "Cards", UiKit.ButtonAlt, () => ShowCards(), 26, new Vector2(260, 56));
+            UiKit.MakeButton(tabs.transform, "The Round", UiKit.Ink, () => ShowRound(), UiKit.Body, new Vector2(260, 56));
+            UiKit.MakeButton(tabs.transform, "Roles", UiKit.Ink, () => ShowRoles(), UiKit.Body, new Vector2(260, 56));
+            UiKit.MakeButton(tabs.transform, "Cards", UiKit.Ink, () => ShowCards(), UiKit.Body, new Vector2(260, 56));
 
             // Scrollable content area.
-            var viewport = UiKit.Box(card, "Viewport", new Color(0, 0, 0, .25f));
+            var viewport = UiKit.Box(card, "Viewport", UiKit.Fade(UiKit.Ink, .05f));
             UiKit.Stretch(viewport, 30, 90, 30, 170);
             viewport.gameObject.AddComponent<RectMask2D>();
             content = UiKit.Rect(viewport, "Content");
@@ -48,10 +50,10 @@ namespace KingsCourt.UnityLayer
             scroll.content = content; scroll.viewport = viewport; scroll.horizontal = false; scroll.vertical = true;
             scroll.movementType = ScrollRect.MovementType.Clamped; scroll.scrollSensitivity = 40;
 
-            tabHint = UiKit.Label(card, "Scroll with the mouse wheel or by dragging.", 20, new Color(.7f, .7f, .75f), TextAnchor.MiddleCenter);
+            tabHint = UiKit.Label(card, "Scroll with the mouse wheel or by dragging.", UiKit.Small, UiKit.Ink, TextAnchor.MiddleCenter);
             UiKit.Place((RectTransform)tabHint.transform, new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(-250, 40), new Vector2(700, 34));
 
-            UiKit.MakeButton(card, "CLOSE", UiKit.Button, () => Hide(), 30, new Vector2(240, 60));
+            UiKit.MakeButton(card, "CLOSE", UiKit.Dominant, () => Hide(), UiKit.Body, new Vector2(240, 60));
             var close = card.GetChild(card.childCount - 1) as RectTransform;
             UiKit.Place(close, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-30, 24), new Vector2(240, 60));
 
@@ -72,10 +74,10 @@ namespace KingsCourt.UnityLayer
         {
             if (head != null)
             {
-                var h = UiKit.Label(content, head, 30, UiKit.Gold, TextAnchor.UpperLeft, FontStyle.Bold);
+                var h = UiKit.Label(content, head, UiKit.Body, UiKit.Dominant, TextAnchor.UpperLeft, FontStyle.Bold);
                 UiKit.Size(h, 1200, 42);
             }
-            UiKit.Label(content, body, 25, Color.white, TextAnchor.UpperLeft);
+            UiKit.Label(content, body, UiKit.Body, UiKit.Ink, TextAnchor.UpperLeft);
         }
 
         public void ShowRound()
@@ -83,9 +85,9 @@ namespace KingsCourt.UnityLayer
             Clear();
             var b = BalanceConfig.Current;
             Paragraph("The goal",
-                "Loyalists (blue) protect the King. They win when both Traitors, the Prince and the Nobleman, have been executed.\n" +
-                "Traitors (red) win if the Prince sits on the throne for " + b.PrinceThroneRoundsToWin + " rounds in a row.\n" +
-                "Chaos roles (purple) play for themselves. The Jester wins only by being executed. The Beggar counts as a Loyalist until he is revealed, then he joins the Traitors.");
+                "Loyalists (purple) protect the King. They win when both Traitors, the Prince and the Nobleman, have been executed.\n" +
+                "Traitors (green) win if the Prince sits on the throne for " + b.PrinceThroneRoundsToWin + " rounds in a row.\n" +
+                "Chaos roles (dark) play for themselves. The Jester wins only by being executed. The Beggar counts as a Loyalist until he is revealed, then he joins the Traitors.");
             Paragraph("Every round",
                 "1.  The thronebearer (whoever sits on the throne) names a Trusted Advisor.\n" +
                 "2.  Every other advisor plays one action card face down, all at the same time. The Trusted Advisor plays no card.\n" +
@@ -117,17 +119,18 @@ namespace KingsCourt.UnityLayer
             foreach (var role in new[] { Role.King, Role.Queen, Role.Knight, Role.Elder, Role.CourtWizard, Role.Medium, Role.Prince, Role.Nobleman, Role.Prophet, Role.Jester, Role.Beggar, Role.Reaper, Role.Lovers })
             {
                 var row = UiKit.HStack(content, "Role " + role, 20, TextAnchor.MiddleLeft);
-                UiKit.Size(row, 1200, 110);
-                var disc = UiKit.Box(row.transform, "Disc", Color.Lerp(TableView.TeamColor(role), Color.black, .35f));
+                UiKit.Size(row, 1200, -1);   // height follows the wrapped text
+                var disc = UiKit.Box(row.transform, "Disc", TableView.TeamColor(role));
                 UiKit.Size(disc, 96, 96);
+                disc.gameObject.AddComponent<Outline>().effectColor = UiKit.Ink;
                 var iconRt = UiKit.Rect(disc, "Icon");
                 UiKit.Stretch(iconRt, 8, 8, 8, 8);
                 var img = iconRt.gameObject.AddComponent<Image>();
                 img.sprite = SpriteFactory.Icon(role);
                 img.preserveAspect = true;
                 var team = RoleInfo.FactionOf(role);
-                var text = UiKit.Label(row.transform, RoleInfo.DisplayName(role) + "  (" + team + ")\n" + RoleInfo.AbilityText(role), 24, Color.white, TextAnchor.MiddleLeft);
-                UiKit.Size(text, 900, 100);
+                var text = UiKit.Label(row.transform, RoleInfo.DisplayName(role) + "  (" + team + ")\n" + RoleInfo.AbilityText(role), UiKit.Body, UiKit.Ink, TextAnchor.MiddleLeft);
+                UiKit.Size(text, 900, -1);
             }
         }
 
@@ -139,13 +142,13 @@ namespace KingsCourt.UnityLayer
             {
                 var cat = CardInfo.Category(e.Effect);
                 var row = UiKit.HStack(content, "Card " + e.Effect, 16, TextAnchor.MiddleLeft);
-                UiKit.Size(row, 1200, 76);
+                UiKit.Size(row, 1200, -1);
                 var chip = UiKit.Box(row.transform, "Chip", CardView.CategoryColor(cat));
-                UiKit.Size(chip, 270, 64);
-                var t = UiKit.Label(chip, CardInfo.Title(e.Effect) + "  x" + ActionCatalog.CountOf(e.Effect), 24, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
+                UiKit.Size(chip, 340, 64);
+                var t = UiKit.Label(chip, CardInfo.Title(e.Effect) + "  x" + ActionCatalog.CountOf(e.Effect), UiKit.Body, UiKit.Paper, TextAnchor.MiddleCenter, FontStyle.Bold);
                 UiKit.Stretch((RectTransform)t.transform, 6, 2, 6, 2);
-                var d = UiKit.Label(row.transform, e.Text, 22, Color.white, TextAnchor.MiddleLeft);
-                UiKit.Size(d, 880, 70);
+                var d = UiKit.Label(row.transform, e.Text, UiKit.Small, UiKit.Ink, TextAnchor.MiddleLeft);
+                UiKit.Size(d, 820, -1);
             }
         }
     }

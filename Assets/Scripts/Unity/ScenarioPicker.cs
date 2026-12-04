@@ -17,15 +17,16 @@ namespace KingsCourt.UnityLayer
         public ScenarioPicker(Transform canvas, GameController controller)
         {
             c = controller;
-            Root = UiKit.Box(canvas, "ScenarioPicker", new Color(0, 0, 0, .93f));
+            Root = UiKit.Box(canvas, "ScenarioPicker", UiKit.Fade(UiKit.Ink, .6f));
             UiKit.Stretch(Root);
-            var card = UiKit.Box(Root, "Card", UiKit.Panel);
+            var card = UiKit.Box(Root, "Card", UiKit.Fade(UiKit.Paper, .98f));
+            card.gameObject.AddComponent<Outline>().effectColor = UiKit.Ink;
             UiKit.Place(card, new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(1400, 900));
 
-            var title = UiKit.Label(card, "CHOOSE A SCENARIO", 44, UiKit.Gold, TextAnchor.MiddleCenter, FontStyle.Bold);
+            var title = UiKit.Label(card, "CHOOSE A SCENARIO", UiKit.Title, UiKit.Dominant, TextAnchor.MiddleCenter, FontStyle.Bold);
             UiKit.Place((RectTransform)title.transform, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -20), new Vector2(900, 60));
 
-            var viewport = UiKit.Box(card, "Viewport", new Color(0, 0, 0, .25f));
+            var viewport = UiKit.Box(card, "Viewport", UiKit.Fade(UiKit.Ink, .05f));
             UiKit.Stretch(viewport, 30, 90, 30, 100);
             viewport.gameObject.AddComponent<RectMask2D>();
             var content = UiKit.Rect(viewport, "Content");
@@ -42,19 +43,19 @@ namespace KingsCourt.UnityLayer
 
             foreach (var scenario in ScenarioCatalog.All)
             {
-                var row = UiKit.Box(content, "Scenario " + scenario.Id, new Color(1, 1, 1, .04f));
+                var row = UiKit.Box(content, "Scenario " + scenario.Id, UiKit.Fade(UiKit.Ink, .06f));
                 UiKit.Size(row, 1300, 150);
-                var head = UiKit.Label(row, scenario.DisplayName + "   (" + scenario.PlayerCount + "p, " + scenario.Experience + ")", 28, UiKit.Gold, TextAnchor.UpperLeft, FontStyle.Bold);
+                var head = UiKit.Label(row, scenario.DisplayName + "   (" + scenario.PlayerCount + "p, " + scenario.Experience + ")", UiKit.Body, UiKit.Dominant, TextAnchor.UpperLeft, FontStyle.Bold);
                 UiKit.Stretch((RectTransform)head.transform, 20, 104, 220, 10);
-                var body = UiKit.Label(row, scenario.Description + "\nLead dial: " + scenario.LeadDial, 20, Color.white, TextAnchor.UpperLeft);
+                var body = UiKit.Label(row, scenario.Description + "\nLead dial: " + scenario.LeadDial, UiKit.Small, UiKit.Ink, TextAnchor.UpperLeft);
                 UiKit.Stretch((RectTransform)body.transform, 20, 10, 220, 50);
                 var cfg = scenario; // capture
-                UiKit.MakeButton(row.transform, "PLAY", UiKit.Button, () => c.StartScenario(cfg), 26, new Vector2(170, 56));
+                UiKit.MakeButton(row.transform, "PLAY", UiKit.Dominant, () => c.StartScenario(cfg), UiKit.Body, new Vector2(170, 56));
                 var btn = row.GetChild(row.childCount - 1) as RectTransform;
                 UiKit.Place(btn, new Vector2(1, .5f), new Vector2(1, .5f), new Vector2(-30, 0), new Vector2(170, 56));
             }
 
-            UiKit.MakeButton(card, "CLOSE", UiKit.ButtonAlt, () => Hide(), 30, new Vector2(240, 60));
+            UiKit.MakeButton(card, "CLOSE", UiKit.Ink, () => Hide(), UiKit.Body, new Vector2(240, 60));
             var close = card.GetChild(card.childCount - 1) as RectTransform;
             UiKit.Place(close, new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(0, 24), new Vector2(240, 60));
 

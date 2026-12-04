@@ -105,7 +105,7 @@ namespace KingsCourt.UnityLayer
             cam.orthographic = true;
             cam.orthographicSize = 6.8f;                       // leaves the bottom third of the screen for the hand
             cam.transform.position = new Vector3(0, -1.38f, -10);
-            cam.backgroundColor = new Color(.09f, .08f, .1f);
+            cam.backgroundColor = UiKit.Paper;
             cam.clearFlags = CameraClearFlags.SolidColor;
         }
 

@@ -1,7 +1,7 @@
 {
     "name": "KingsCourt.PlayModeTests",
     "rootNamespace": "KingsCourt.Tests",
-    "references": [ "KingsCourt.Core", "KingsCourt.Unity", "UnityEngine.TestRunner", "UnityEditor.TestRunner", "UnityEngine.UI", "Unity.InputSystem" ],
+    "references": [ "KingsCourt.Core", "KingsCourt.Unity", "UnityEngine.TestRunner", "UnityEditor.TestRunner", "UnityEngine.UI", "Unity.TextMeshPro", "Unity.InputSystem" ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

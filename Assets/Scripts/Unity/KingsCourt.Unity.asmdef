@@ -1,7 +1,7 @@
 {
     "name": "KingsCourt.Unity",
     "rootNamespace": "KingsCourt.UnityLayer",
-    "references": ["KingsCourt.Core", "Unity.InputSystem", "UnityEngine.UI"],
+    "references": ["KingsCourt.Core", "Unity.InputSystem", "UnityEngine.UI", "Unity.TextMeshPro"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
