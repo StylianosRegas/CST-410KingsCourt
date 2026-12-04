@@ -353,7 +353,7 @@ namespace KingsCourt.Core
                 var eligible = candidates.Where(p => p.Id != lastTrustedId).ToList();
                 if (eligible.Count == 0) eligible = candidates;   // nobody else left to choose; allow a repeat
                 var ids = eligible.Select(p => p.Id).ToList();
-                ta = eligible[await PickAsync(tb, "Choose your trusted advisor", ids, true, ChoiceKind.TrustedAdvisor)];
+                ta = eligible[await PickAsync(tb, "Advisor: name your Trusted Advisor", ids, true, ChoiceKind.TrustedAdvisor)];
             }
             TrustedAdvisorId = ta.Id;
             Say(ta.Name + " is the trusted advisor.");
@@ -403,7 +403,7 @@ namespace KingsCourt.Core
                 int keep = roundKeepThree ? Balance.CardsKeptDoubleDecree : Balance.CardsKept;
                 while (forKing.Count < keep && pool.Count > 0)
                 {
-                    int i = await PickCardForAsync(ta, "Pass this card to the king", pool.Select(x => x.Card).ToList(), ChoiceKind.KeepCard, PlayedNotes(pool));
+                    int i = await PickCardForAsync(ta, "Filter: pass a card to the King", pool.Select(x => x.Card).ToList(), ChoiceKind.KeepCard, PlayedNotes(pool));
                     forKing.Add(pool[i]);
                     pool.RemoveAt(i);
                 }
@@ -417,7 +417,7 @@ namespace KingsCourt.Core
             int enact = roundEnactTwo ? Balance.CardsEnactedDoubleDecree : Balance.CardsEnacted;
             for (int n = 0; n < enact && forKing.Count > 0 && Result == null; n++)
             {
-                int i = await PickCardForAsync(tb, "Choose the card to enact", forKing.Select(x => x.Card).ToList(), ChoiceKind.EnactCard, PlayedNotes(forKing));
+                int i = await PickCardForAsync(tb, "Enact: choose the card to resolve", forKing.Select(x => x.Card).ToList(), ChoiceKind.EnactCard, PlayedNotes(forKing));
                 var c = forKing[i].Card;
                 forKing.RemoveAt(i);
                 Say(tb.Name + " enacts: " + c.Text);
@@ -520,7 +520,7 @@ namespace KingsCourt.Core
             int count = p.Role == Role.Elder && p.Revealed ? Balance.ElderCardsRevealed : Balance.ElderCardsHidden;
             for (int i = 0; i < count && p.Hand.Count > 0; i++)
             {
-                string prompt = count > 1 ? "Play an action card (" + (i + 1) + " of " + count + ")" : "Play an action card";
+                string prompt = count > 1 ? "Play: submit a card (" + (i + 1) + " of " + count + ")" : "Play: submit a card";
                 var card = p.Hand[await PickCardForAsync(p, prompt, p.Hand.ToList(), ChoiceKind.PlayCard)];
                 p.Hand.Remove(card);
                 inPlay.Add(card);
@@ -547,18 +547,18 @@ namespace KingsCourt.Core
                     case Role.Queen:
                         if (tb != p) break;
                         var qTargets = Advisors().Where(a => !a.Revealed).Select(a => a.Id).ToList();
-                        if (qTargets.Count > 0 && await AskAsync(p, "Use Power in Knowledge?"))
+                        if (qTargets.Count > 0 && await AskAsync(p, "Reveal: use Power in Knowledge?"))
                         {
-                            Reveal(ById(qTargets[await PickAsync(p, "Whose loyalty card do you reveal?", qTargets, false)]));
+                            Reveal(ById(qTargets[await PickAsync(p, "Reveal: whose loyalty card flips?", qTargets, false)]));
                             p.AbilityUsed = true;
                         }
                         break;
 
                     case Role.Knight:
                         var kTargets = AlivePlayers.Where(a => a != p && !a.Revealed).Select(a => a.Id).ToList();
-                        if (kTargets.Count > 0 && await AskAsync(p, "Use A Knight's Duty?"))
+                        if (kTargets.Count > 0 && await AskAsync(p, "Execute: use A Knight's Duty?"))
                         {
-                            var victim = ById(kTargets[await PickAsync(p, "Who do you execute?", kTargets, false)]);
+                            var victim = ById(kTargets[await PickAsync(p, "Execute: choose a player to remove", kTargets, false)]);
                             p.AbilityUsed = true;
                             bool loyalist = victim.EffectiveFaction == Faction.Loyalist;
                             Execute(victim, true);
@@ -568,9 +568,9 @@ namespace KingsCourt.Core
 
                     case Role.CourtWizard:
                         var wTargets = Advisors().Where(a => a != p).Select(a => a.Id).ToList();
-                        if (wTargets.Count > 0 && await AskAsync(p, "Use Shadow Money Wizard Gang?"))
+                        if (wTargets.Count > 0 && await AskAsync(p, "Play: use Shadow Money Wizard Gang?"))
                         {
-                            int id = wTargets[await PickAsync(p, "Who must play face up?", wTargets, false)];
+                            int id = wTargets[await PickAsync(p, "Play: who must play face up?", wTargets, false)];
                             roundFaceUpIds.Add(id);
                             p.AbilityUsed = true;
                             Say(p.Name + " forces " + ById(id).Name + " to play face up.");
@@ -579,9 +579,9 @@ namespace KingsCourt.Core
 
                     case Role.Jester:
                         var jTargets = AlivePlayers.Where(a => a != p && a.Hand.Count > 0).Select(a => a.Id).ToList();
-                        if (jTargets.Count > 0 && await AskAsync(p, "Use Clownin' Around?"))
+                        if (jTargets.Count > 0 && await AskAsync(p, "Cards: use Clownin' Around to force a discard?"))
                         {
-                            var v = ById(jTargets[await PickAsync(p, "Who discards a random card?", jTargets, false)]);
+                            var v = ById(jTargets[await PickAsync(p, "Cards: who must discard a random card?", jTargets, false)]);
                             var card = v.Hand[rng.Next(v.Hand.Count)];
                             v.Hand.Remove(card);
                             Discard.Add(card);
@@ -590,7 +590,7 @@ namespace KingsCourt.Core
                         break;
 
                     case Role.Prince:
-                        if (tb != null && tb != p && await AskAsync(p, "Use Rightful Heir?"))
+                        if (tb != null && tb != p && await AskAsync(p, "Swap: use Rightful Heir?"))
                         {
                             SwapSeats(p, tb);
                             p.AbilityUsed = true;
@@ -600,11 +600,11 @@ namespace KingsCourt.Core
 
                     case Role.Nobleman:
                         var nTargets = AlivePlayers.Where(a => a != p && a.Hand.Count > 0).Select(a => a.Id).ToList();
-                        if (nTargets.Count >= Balance.NoblemanTakes && await AskAsync(p, "Use Riches And Spoils?"))
+                        if (nTargets.Count >= Balance.NoblemanTakes && await AskAsync(p, "Cards: use Riches And Spoils to draw from others?"))
                         {
                             for (int k = 0; k < Balance.NoblemanTakes; k++)
                             {
-                                var v = ById(nTargets[await PickAsync(p, "Take a card from whom?", nTargets, false)]);
+                                var v = ById(nTargets[await PickAsync(p, "Cards: draw a card from whom?", nTargets, false)]);
                                 nTargets.Remove(v.Id);
                                 var card = v.Hand[rng.Next(v.Hand.Count)];
                                 v.Hand.Remove(card);
@@ -616,7 +616,7 @@ namespace KingsCourt.Core
                         break;
 
                     case Role.Prophet:
-                        if (await AskAsync(p, "Use Diviner's Revelation?"))
+                        if (await AskAsync(p, "Advisor: use Diviner's Revelation?"))
                         {
                             forcedTrustedId = p.Id;
                             p.AbilityUsed = true;
@@ -632,9 +632,9 @@ namespace KingsCourt.Core
                             .Select(r => Players.FirstOrDefault(x => x.Role == r))
                             .Where(x => x != null && x.Alive && x.Revealed)
                             .Select(x => x.Id).ToList();
-                        if (royalTargets.Count > 0 && await AskAsync(p, "Use Royal Execution?"))
+                        if (royalTargets.Count > 0 && await AskAsync(p, "Execute: use Royal Execution?"))
                         {
-                            var victim = ById(royalTargets[await PickAsync(p, "Execute which member of the Royal Family?", royalTargets, false)]);
+                            var victim = ById(royalTargets[await PickAsync(p, "Execute: which member of the Royal Family?", royalTargets, false)]);
                             p.AbilityUsed = true;
                             Say(p.Name + " (Reaper) uses Royal Execution on " + victim.Name + ".");
                             Execute(victim, true);
@@ -663,13 +663,13 @@ namespace KingsCourt.Core
             switch (card.Effect)
             {
                 case ActionEffect.ExecuteUnrevealed:
-                    await ExecutePickAsync(tb, advisors.Where(a => !a.Revealed), "Execute which unrevealed player?", true);
+                    await ExecutePickAsync(tb, advisors.Where(a => !a.Revealed), "Execute: choose an unrevealed player", true);
                     break;
                 case ActionEffect.ExecuteUnrevealedHidden:
-                    await ExecutePickAsync(tb, advisors.Where(a => !a.Revealed), "Execute which unrevealed player (role stays hidden)?", false);
+                    await ExecutePickAsync(tb, advisors.Where(a => !a.Revealed), "Execute: choose an unrevealed player (role stays hidden)", false);
                     break;
                 case ActionEffect.ExecuteAdvisor:
-                    await ExecutePickAsync(tb, advisors, "Execute which advisor?", true);
+                    await ExecutePickAsync(tb, advisors, "Execute: choose an advisor", true);
                     break;
                 case ActionEffect.DieExecute:
                     {
@@ -693,10 +693,10 @@ namespace KingsCourt.Core
                     }
 
                 case ActionEffect.ForceReveal:
-                    await PickAndRevealAsync(tb, advisors.Where(a => !a.Revealed), "Force which advisor to reveal?");
+                    await PickAndRevealAsync(tb, advisors.Where(a => !a.Revealed), "Reveal: choose who flips their loyalty card");
                     break;
                 case ActionEffect.TrustedAdvisorForcesReveal:
-                    await PickAndRevealAsync(ta, advisors.Where(a => a != ta && !a.Revealed), "Force which advisor to reveal?");
+                    await PickAndRevealAsync(ta, advisors.Where(a => a != ta && !a.Revealed), "Reveal: choose who flips their loyalty card");
                     break;
                 case ActionEffect.LeastCardsReveals:
                     {
@@ -706,7 +706,7 @@ namespace KingsCourt.Core
                     }
                 case ActionEffect.FaceUpNextRoundAndForceReveal:
                     nextFaceUp = true;
-                    await PickAndRevealAsync(tb, advisors.Where(a => !a.Revealed), "Force which advisor to reveal?");
+                    await PickAndRevealAsync(tb, advisors.Where(a => !a.Revealed), "Reveal: choose who flips their loyalty card");
                     break;
 
                 case ActionEffect.Peek3Distribute:
@@ -716,7 +716,7 @@ namespace KingsCourt.Core
                         foreach (var c in top)
                         {
                             if (ids.Count == 0) { Discard.Add(c); continue; }
-                            string prompt = "Give \"" + CardInfo.Title(c.Effect) + "\" to which advisor?";
+                            string prompt = "Cards: give \"" + CardInfo.Title(c.Effect) + "\" to which advisor?";
                             ById(ids[await PickAsync(tb, prompt, ids, false)]).Hand.Add(c);
                         }
                         Say(tb.Name + " distributes " + top.Count + " cards.");
@@ -728,7 +728,7 @@ namespace KingsCourt.Core
                         if (p == null) { Say("The die landed on an empty seat."); break; }
                         for (int i = 0; i < Balance.DieDiscardCards && p.Hand.Count > 0; i++)
                         {
-                            var c = p.Hand[await PickCardForAsync(p, "Discard a card", p.Hand.ToList(), ChoiceKind.DiscardCard)];
+                            var c = p.Hand[await PickCardForAsync(p, "Cards: discard a card", p.Hand.ToList(), ChoiceKind.DiscardCard)];
                             p.Hand.Remove(c);
                             Discard.Add(c);
                         }
@@ -737,7 +737,7 @@ namespace KingsCourt.Core
                     }
                 case ActionEffect.RedrawHand:
                     {
-                        var p = await PickOneAsync(tb, advisors, "Which advisor redraws their hand?");
+                        var p = await PickOneAsync(tb, advisors, "Cards: which advisor redraws their hand?");
                         if (p == null) break;
                         int n = p.Hand.Count;
                         Discard.AddRange(p.Hand);
@@ -748,7 +748,7 @@ namespace KingsCourt.Core
                     }
                 case ActionEffect.ShowHandDiscard1:
                     {
-                        var p = await PickOneAsync(tb, advisors, "Which advisor shows their hand?");
+                        var p = await PickOneAsync(tb, advisors, "Cards: who shows their hand and discards?");
                         if (p == null) break;
                         Say(p.Name + " shows their hand: " + string.Join(" / ", p.Hand.Select(c => CardInfo.Title(c.Effect))));
                         // Public to everyone, like an enacted card - not just a log line, so it's actually
@@ -759,7 +759,7 @@ namespace KingsCourt.Core
                         NotifyChanged();
                         if (p.Hand.Count > 0)
                         {
-                            var c = p.Hand[await PickCardForAsync(p, "Secretly discard a card", p.Hand.ToList(), ChoiceKind.DiscardCard)];
+                            var c = p.Hand[await PickCardForAsync(p, "Cards: secretly discard a card", p.Hand.ToList(), ChoiceKind.DiscardCard)];
                             p.Hand.Remove(c);
                             Discard.Add(c);
                         }
@@ -767,9 +767,9 @@ namespace KingsCourt.Core
                     }
                 case ActionEffect.SwapHands:
                     {
-                        var a = await PickOneAsync(tb, advisors, "Swap hands: first advisor");
+                        var a = await PickOneAsync(tb, advisors, "Cards: swap hands, first advisor");
                         if (a == null) break;
-                        var b = await PickOneAsync(tb, advisors.Where(x => x != a), "Swap hands: second advisor");
+                        var b = await PickOneAsync(tb, advisors.Where(x => x != a), "Cards: swap hands, second advisor");
                         if (b == null) break;
                         var tmp = new List<ActionCard>(a.Hand);
                         a.Hand.Clear(); a.Hand.AddRange(b.Hand);
@@ -779,7 +779,7 @@ namespace KingsCourt.Core
                     }
                 case ActionEffect.Draw1:
                     {
-                        var p = await PickOneAsync(tb, advisors, "Which advisor draws a card?");
+                        var p = await PickOneAsync(tb, advisors, "Cards: which advisor draws a card?");
                         if (p != null) DrawInto(p, Balance.DrawOneCards);
                         break;
                     }
@@ -814,13 +814,13 @@ namespace KingsCourt.Core
                     }
                 case ActionEffect.ChooseSwapSeat:
                     {
-                        var p = await PickOneAsync(tb, advisors, "Swap seats with which advisor?");
+                        var p = await PickOneAsync(tb, advisors, "Swap: change seats with which advisor?");
                         if (p != null) SwapSeats(tb, p);
                         break;
                     }
                 case ActionEffect.SwapSeatAndReveal:
                     {
-                        var p = await PickOneAsync(tb, advisors, "Swap seats with which advisor?");
+                        var p = await PickOneAsync(tb, advisors, "Swap: change seats with which advisor?");
                         if (p == null) break;
                         SwapSeats(tb, p);
                         Reveal(p);

@@ -124,6 +124,11 @@ namespace KingsCourt.Core
         private static Verb VerbFromPrompt(string prompt)
         {
             var p = prompt.ToLowerInvariant();
+            // Game.cs starts prompts with the player aid's verb. "Cards" is checked first because card titles
+            // quoted inside those prompts can contain other verbs.
+            if (p.StartsWith("cards:")) return p.Contains("swap hands") ? Verb.TradeHands : p.Contains("discard") ? Verb.DiscardCards : Verb.DrawCards;
+            if (p.StartsWith("play:")) return Verb.PlayActionCard;
+            if (p.StartsWith("advisor:")) return Verb.NameTrustedAdvisor;
             if (p.Contains("execute")) return Verb.Execute;
             if (p.Contains("reveal")) return Verb.Reveal;
             if (p.Contains("swap")) return Verb.SwapSeats;

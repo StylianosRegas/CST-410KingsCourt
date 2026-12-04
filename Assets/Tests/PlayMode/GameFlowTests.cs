@@ -65,6 +65,22 @@ namespace KingsCourt.Tests
 
         // ------------------------------------------------------------------
 
+        [UnityTest]
+        public IEnumerator PinnedState_LoadsRoundAndHands()
+        {
+            GameSettings.PaceMultiplier = 1f;   // park at the first pause, before any bot can play a card
+            var controller = new GameObject("Controller").AddComponent<GameController>();
+            yield return null;
+            var file = JsonUtility.FromJson<KingsCourt.Core.PinnedState>(Resources.Load<TextAsset>("pinned_state").text);
+            controller.LoadPinnedState();
+            yield return null;
+            Assert.IsTrue(Active("GameScreen"), "game screen did not open");
+            var session = (GameSession)typeof(GameController).GetField("session", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(controller);
+            Assert.AreEqual(file.round, session.Game.Round);
+            for (int i = 0; i < file.seats.Length; i++)
+                CollectionAssert.AreEqual(file.seats[i].hand, session.Game.Players[i].Hand.Select(c => c.Effect.ToString()).ToArray(), "hand " + i);
+        }
+
         [Test]
         public void StyleAssetsExist()   // run KingsCourt.EditorTools.StyleSetup.Run once if this fails
         {

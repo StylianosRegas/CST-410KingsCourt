@@ -18,6 +18,7 @@ namespace KingsCourt.UnityLayer
 
         private readonly GameController c;
         private IPlayerSession session;
+        private readonly FeedbackMoments feedback;
         private GameSession localGame;   // non-null only for an offline game or the host of an online one - a joined phone has no Game to cheat on
         private int answeredDecisionId = -1;
         private GameSnapshot snap;
@@ -148,7 +149,7 @@ namespace KingsCourt.UnityLayer
             UiKit.Place((RectTransform)confirm.transform, new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(0, 14), new Vector2(400, 64));
 
             // Toast (refused moves).
-            toastRt = UiKit.Box(Root, "Toast", UiKit.Accent);
+            toastRt = UiKit.Box(canvas, "Toast", UiKit.Accent);
             UiKit.Place(toastRt, new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(0, CardView.Height + 110), new Vector2(760, 56));
             toastText = UiKit.Label(toastRt, "", UiKit.Body, UiKit.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             UiKit.Stretch((RectTransform)toastText.transform, 10, 4, 10, 4);
@@ -196,10 +197,13 @@ namespace KingsCourt.UnityLayer
             overlay.gameObject.SetActive(false);
             panel.gameObject.SetActive(false);
             Root.gameObject.SetActive(false);
+            feedback = controller.GetComponent<FeedbackMoments>();
+            feedback.Bind(Root, statusRt, enactedCard);
         }
 
         public void Begin(IPlayerSession s)
         {
+            feedback.Clear();
             session = s;
             localGame = s as GameSession;
             s.Updated += () => dirty = true;
@@ -219,14 +223,14 @@ namespace KingsCourt.UnityLayer
             dirty = true;
         }
 
-        public void End() { Root.gameObject.SetActive(false); session = null; localGame = null; }
+        public void End() { feedback.Clear(); Root.gameObject.SetActive(false); session = null; localGame = null; }
 
         public void Tick()
         {
+            if (toastRt.gameObject.activeSelf && Time.unscaledTime > toastUntil) toastRt.gameObject.SetActive(false);
             if (session == null) return;
             if (dirty) { dirty = false; Rebuild(); if (adminPanel.gameObject.activeSelf) RefreshAdminPanel(); }
             PositionDiscardHitArea();
-            if (toastRt.gameObject.activeSelf && Time.unscaledTime > toastUntil) toastRt.gameObject.SetActive(false);
             if (enactedRt.gameObject.activeSelf && Time.unscaledTime > enactedUntil) enactedRt.gameObject.SetActive(false);
             if (shownHandRt.gameObject.activeSelf && Time.unscaledTime > shownHandUntil) shownHandRt.gameObject.SetActive(false);
         }
@@ -240,6 +244,7 @@ namespace KingsCourt.UnityLayer
         }
 
         public void DebugToast(string message) { Toast(message); }
+        public void ShowToast(string message) { Toast(message); }
 
         /// <summary>For screenshots/tests: skip the 10-click unlock and open the admin panel directly.</summary>
         public void DebugUnlockAdmin() { adminUnlocked = true; adminButton.gameObject.SetActive(true); ShowAdmin(); }
@@ -274,6 +279,7 @@ namespace KingsCourt.UnityLayer
             UpdateOverlay();
             UpdateEnacted();
             UpdateShownHand();
+            feedback.Observe(snap);
         }
 
         private void UpdateRole()
@@ -409,7 +415,7 @@ namespace KingsCourt.UnityLayer
                 subText.text = (keep ? "You are the Trusted Advisor. Pick a card to pass to the King (two go through, one at a time)."
                                     : "Pick the card that will happen.") + blindNote;
                 confirm.gameObject.SetActive(true);
-                UiKit.SetButtonText(confirm, keep ? "PASS TO THE KING" : "ENACT THIS CARD");
+                UiKit.SetButtonText(confirm, keep ? "FILTER: PASS THIS CARD" : "ENACT THIS CARD");
                 confirm.interactable = false;
                 const float scale = 0.85f;
                 float w = CardView.Width * scale + 16;
@@ -450,8 +456,9 @@ namespace KingsCourt.UnityLayer
                     var p = snap.Find(id);
                     int pid = id;
                     string label = p.Name + (p.IsBot && !p.Name.StartsWith("Bot") ? " [bot]" : "") + (p.Role.HasValue && p.Revealed ? "\n" + p.Role.Value : "");
-                    var b = UiKit.MakeButton(grid, label, p.Revealed && p.Role.HasValue ? TableView.TeamColor(p.Role.Value) : UiKit.Ink, () => Send(d, IndexOfPlayer(d, pid)), UiKit.Body, new Vector2(280, 76));
+                    var b = UiKit.MakeButton(grid, label, p.Revealed && p.Role.HasValue ? TableView.TeamColor(p.Role.Value) : UiKit.Ink, null, UiKit.Body, new Vector2(280, 76));
                     b.gameObject.AddComponent<Outline>().effectColor = UiKit.Ink;
+                    b.onClick.AddListener(() => Send(d, IndexOfPlayer(d, pid), b));
                 }
             }
             else // yes / no
@@ -461,8 +468,10 @@ namespace KingsCourt.UnityLayer
                 subText.text = ability;
                 var row = UiKit.HStack(panelBody, "YesNo", 30);
                 UiKit.Stretch((RectTransform)row.transform);
-                UiKit.MakeButton(row.transform, "YES, USE IT", UiKit.Dominant, () => Send(d, 0), UiKit.Body, new Vector2(340, 90));
-                UiKit.MakeButton(row.transform, "NOT NOW", UiKit.Ink, () => Send(d, 1), UiKit.Body, new Vector2(340, 90));
+                var yes = UiKit.MakeButton(row.transform, "YES, USE IT", UiKit.Dominant, null, UiKit.Body, new Vector2(340, 90));
+                var no = UiKit.MakeButton(row.transform, "NOT NOW", UiKit.Ink, null, UiKit.Body, new Vector2(340, 90));
+                yes.onClick.AddListener(() => Send(d, 0, yes));
+                no.onClick.AddListener(() => Send(d, 1, no));
             }
         }
 
@@ -486,11 +495,28 @@ namespace KingsCourt.UnityLayer
             Send(d, index);
         }
 
-        private void Send(Decision d, int index)
+        private void Send(Decision d, int index, Button pressed = null)
         {
             answeredDecisionId = d.Id;
+            // Copies are taken before Submit: a local game moves on inside that call.
+            Component chosen = pressed;
+            if (IsHandDecision(d)) chosen = index < hand.Count ? hand[index] : null;
+            else if (d.Type == OptionType.Card) chosen = index < panelCards.Count ? panelCards[index] : null;
+            var ghost = d.Kind == ChoiceKind.EnactCard ? null : feedback.Ghost(chosen);   // the Choice moment moves the enacted card
+            var rejected = d.Kind == ChoiceKind.EnactCard ? panelCards.Where((cv, i) => i != index).Select(cv => feedback.Ghost(cv)).ToList() : new List<RectTransform>();
             var r = session.Submit(d.Id, index);
-            if (!r.Ok) { Toast(r.Reason); answeredDecisionId = -1; }   // not sent: let the player try again
+            if (!r.Ok)   // not sent: let the player try again
+            {
+                Toast(r.Reason);
+                answeredDecisionId = -1;
+                foreach (var g in rejected.Concat(new[] { ghost })) if (g != null) UiKit.Kill(g.gameObject);
+            }
+            else
+            {
+                // A card flies off (up to the table, or down when discarded); a button swells in place.
+                feedback.Send(ghost, pressed != null ? Vector2.zero : new Vector2(0, d.Kind == ChoiceKind.DiscardCard ? -160 : 220), pressed != null ? 1.18f : .8f);
+                foreach (var g in rejected) feedback.Send(g, Vector2.zero, 1f);
+            }
             selectedHand = selectedPanel = -1;
             dirty = true;
         }
@@ -532,7 +558,8 @@ namespace KingsCourt.UnityLayer
             var winners = snap.WinnerIds.Select(id => snap.Find(id)).Where(p => p != null).Select(p => p.Name + " (" + p.Role + ")").ToArray();
             var you = snap.Find(snap.ViewerId);
             string result = you != null && you.IsWinner ? "You won!" : "You lost.";
-            overBody.text = snap.Result.Reason + "\n\nWinners: " + (winners.Length == 0 ? "none" : string.Join(", ", winners)) + "\n" + result;
+            var jester = snap.Result.Winner == Winner.Jester ? snap.WinnerIds.Select(id => snap.Find(id)).FirstOrDefault(p => p != null) : null;
+            overBody.text = (jester != null ? FeedbackMoments.JesterText(jester.Name) : snap.Result.Reason) + "\n\nWinners: " + (winners.Length == 0 ? "none" : string.Join(", ", winners)) + "\n" + result;
 
             // Only the host (or an offline device) can start a new round; a joined phone just waits for it.
             bool isClient = c.Client != null;

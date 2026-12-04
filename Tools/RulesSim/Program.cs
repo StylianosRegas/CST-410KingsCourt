@@ -38,6 +38,7 @@ internal static class Program
         var assetPath = TuneDemo.FindAsset();
         if (assetPath != null) BalanceConfig.Current = TuneDemo.LoadFromAsset(assetPath);
         if (args.Length > 0 && args[0] == "rules") return RulesTest.Run();
+        if (args.Length > 0 && args[0] == "state") return StateTest.Run();
         if (args.Length > 0 && args[0] == "scenarios") return ScenarioTest.Run(args.Length > 1 ? int.Parse(args[1]) : 500);
         if (args.Length > 0 && args[0] == "phasetrace")
         {

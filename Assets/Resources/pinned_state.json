@@ -1,0 +1,183 @@
+{
+  "note": "EXAMPLE - replace with the Dec 8 pinned post",
+  "seed": 8,
+  "round": 4,
+  "seats": [
+    {
+      "seat": 0,
+      "name": "Player 1",
+      "role": "King",
+      "alive": true,
+      "revealed": true,
+      "abilityUsed": false,
+      "hand": [
+        "ExecuteUnrevealed",
+        "RevealedDraw2",
+        "Peek3Distribute"
+      ]
+    },
+    {
+      "seat": 1,
+      "name": "Player 2",
+      "role": "Queen",
+      "alive": true,
+      "revealed": false,
+      "abilityUsed": false,
+      "hand": [
+        "ExecuteUnrevealed",
+        "DieSwapWithThronebearer",
+        "Draw1"
+      ]
+    },
+    {
+      "seat": 2,
+      "name": "Player 3",
+      "role": "Knight",
+      "alive": true,
+      "revealed": true,
+      "abilityUsed": true,
+      "hand": [
+        "RedrawHand",
+        "ShowHandDiscard1",
+        "TrustedAdvisorForcesReveal"
+      ]
+    },
+    {
+      "seat": 3,
+      "name": "Player 4",
+      "role": "Elder",
+      "alive": true,
+      "revealed": false,
+      "abilityUsed": false,
+      "hand": [
+        "FaceUpNextRoundAndForceReveal",
+        "ChooseSwapSeat",
+        "DieExecute"
+      ]
+    },
+    {
+      "seat": 4,
+      "name": "Player 5",
+      "role": "Prince",
+      "alive": true,
+      "revealed": false,
+      "abilityUsed": false,
+      "hand": [
+        "EnactTwoNextRound",
+        "LeastCardsReveals",
+        "NextTrustedMustReveal"
+      ]
+    },
+    {
+      "seat": 5,
+      "name": "Player 6",
+      "role": "Nobleman",
+      "alive": true,
+      "revealed": false,
+      "abilityUsed": false,
+      "hand": [
+        "FaceUpNextRound",
+        "SwapSeatAndReveal",
+        "RotateLeft"
+      ]
+    },
+    {
+      "seat": 6,
+      "name": "Player 7",
+      "role": "Jester",
+      "alive": true,
+      "revealed": false,
+      "abilityUsed": false,
+      "hand": [
+        "Draw1",
+        "ShowHandDiscard1",
+        "DieSwapWithThronebearer"
+      ]
+    },
+    {
+      "seat": 7,
+      "name": "Player 8",
+      "role": "Medium",
+      "alive": false,
+      "revealed": true,
+      "abilityUsed": false,
+      "hand": []
+    }
+  ],
+  "trustedAdvisorId": 3,
+  "lastThronebearerId": 0,
+  "princeStreak": 0,
+  "deck": [
+    "RedrawHand",
+    "SwapHands",
+    "DieRevealOrExecute",
+    "KingSwapsWithThronebearer",
+    "BlindNextRound",
+    "AllAdviceToThronebearerNextRound",
+    "DieNextTrustedAdvisor",
+    "DieExecute",
+    "ShowHandDiscard1",
+    "DieRevealOrExecute",
+    "RedrawHand",
+    "SwapHands",
+    "ChooseSwapSeat",
+    "KingSwapsWithThronebearer",
+    "Draw1",
+    "MostCardsExecuted",
+    "LeastCardsReveals",
+    "ChooseSwapSeat",
+    "BlindNextRound",
+    "DieNextTrustedAdvisor",
+    "DieNextTrustedAdvisor",
+    "SwapHands",
+    "DieSwapWithThronebearer",
+    "ExecuteAdvisor",
+    "ChooseSwapSeat",
+    "ExecuteAdvisor",
+    "KingSwapsWithThronebearer",
+    "Draw1",
+    "ExecuteAdvisor",
+    "LeastCardsDraw2",
+    "DieSwapWithThronebearer",
+    "ChooseSwapSeat",
+    "NextTrustedMustReveal",
+    "EnactTwoNextRound",
+    "DieNextTrustedAdvisor",
+    "ShowHandDiscard1",
+    "ExecuteUnrevealedHidden",
+    "RotateLeft",
+    "ChooseSwapSeat",
+    "DieRevealOrExecute",
+    "ChooseSwapSeat",
+    "KingSwapsWithThronebearer",
+    "EnactTwoNextRound",
+    "RevealedDraw2",
+    "ChooseSwapSeat",
+    "EnactTwoNextRound",
+    "FaceUpNextRound",
+    "ExecuteUnrevealedHidden",
+    "RevealedDraw2",
+    "DieSeatDiscard2",
+    "AllAdviceToThronebearerNextRound",
+    "RedrawHand",
+    "ForceReveal",
+    "DieRevealOrExecute",
+    "ExecuteAdvisor",
+    "Peek3Distribute",
+    "ForceReveal",
+    "RevealedDraw2",
+    "LeastCardsDraw2",
+    "DieSeatDiscard2"
+  ],
+  "discard": [
+    "BlindNextRound",
+    "SwapSeatAndReveal",
+    "SwapHands",
+    "BlindNextRound",
+    "DieSeatDiscard2",
+    "FaceUpNextRoundAndForceReveal",
+    "MostCardsExecuted",
+    "TrustedAdvisorForcesReveal",
+    "DieSeatDiscard2"
+  ]
+}

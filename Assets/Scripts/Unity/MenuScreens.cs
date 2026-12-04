@@ -215,7 +215,7 @@ namespace KingsCourt.UnityLayer
             copyLinkButton = UiKit.MakeButton(Root, "COPY JOIN LINK", UiKit.Ink, () => CopyLink(), UiKit.Body, new Vector2(320, 60));
             UiKit.Place((RectTransform)copyLinkButton.transform, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(-500, -635), new Vector2(320, 60));
 
-            var qrBox = UiKit.Box(Root, "QrCode", Color.white);
+            var qrBox = UiKit.Box(Root, "QrCode", UiKit.Paper);
             qrRect = qrBox;
             UiKit.Place(qrRect, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(-500, -770), new Vector2(220, 220));
             qrImage = qrBox.GetComponent<Image>();

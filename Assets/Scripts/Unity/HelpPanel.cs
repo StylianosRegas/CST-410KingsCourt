@@ -84,15 +84,24 @@ namespace KingsCourt.UnityLayer
         {
             Clear();
             var b = BalanceConfig.Current;
+            Paragraph("What you can do", "The eight verbs on the player aid, in its order.");
+            Verb(1, "Play", "submit a card", SpriteFactory.CardBack, UiKit.Dominant);
+            Verb(2, "Advisor", "name Trusted Advisor", SpriteFactory.Pawn, UiKit.Dominant);
+            Verb(3, "Filter", "narrow to two", SpriteFactory.Ring, UiKit.Dominant);
+            Verb(4, "Enact", "King resolves one", SpriteFactory.Icon(Role.King), UiKit.Dominant);
+            Verb(5, "Execute", "remove a player", SpriteFactory.CategoryIcon(CardCategory.Execute), CardView.CategoryColor(CardCategory.Execute));
+            Verb(6, "Reveal", "flip loyalty card", SpriteFactory.CategoryIcon(CardCategory.Reveal), CardView.CategoryColor(CardCategory.Reveal));
+            Verb(7, "Swap", "change seat/throne", SpriteFactory.CategoryIcon(CardCategory.Seats), CardView.CategoryColor(CardCategory.Seats));
+            Verb(8, "Cards", "draw or discard", SpriteFactory.CategoryIcon(CardCategory.Cards), CardView.CategoryColor(CardCategory.Cards));
             Paragraph("The goal",
                 "Loyalists (purple) protect the King. They win when both Traitors, the Prince and the Nobleman, have been executed.\n" +
                 "Traitors (green) win if the Prince sits on the throne for " + b.PrinceThroneRoundsToWin + " rounds in a row.\n" +
                 "Chaos roles (dark) play for themselves. The Jester wins only by being executed. The Beggar counts as a Loyalist until he is revealed, then he joins the Traitors.");
             Paragraph("Every round",
-                "1.  The thronebearer (whoever sits on the throne) names a Trusted Advisor.\n" +
-                "2.  Every other advisor plays one action card face down, all at the same time. The Trusted Advisor plays no card.\n" +
-                "3.  The Trusted Advisor looks at every card played and passes " + b.CardsKept + " of them to the King. The rest are discarded.\n" +
-                "4.  The thronebearer picks " + b.CardsEnacted + " of those and it happens. Everyone who played cards then draws back as many as they played, so hands return to " + b.HandSize + ".");
+                "1.  Advisor: the thronebearer (whoever sits on the throne) names a Trusted Advisor.\n" +
+                "2.  Play: every other advisor submits one action card face down, all at the same time. The Trusted Advisor plays no card.\n" +
+                "3.  Filter: the Trusted Advisor looks at every card played and passes " + b.CardsKept + " of them to the King. The rest are discarded.\n" +
+                "4.  Enact: the thronebearer picks " + b.CardsEnacted + " of those to resolve. Everyone who played cards then draws back as many as they played, so hands return to " + b.HandSize + ".");
             // Build 8 (table change: Balance Surgery Nov 3, Operation 1, Rules Overhead): the spots the table
             // found people got wrong are now said out loud instead of implied.
             Paragraph("Things people forget",
@@ -111,6 +120,21 @@ namespace KingsCourt.UnityLayer
                 "You can only act when it is your turn. You cannot play a second card in a round (only the Elder plays two), " +
                 "and you cannot answer a question that was asked of someone else. If you try, the game tells you why and nothing happens. " +
                 "If someone leaves, a bot takes their seat.");
+        }
+
+        private void Verb(int number, string verb, string meaning, Sprite icon, Color chip)
+        {
+            var row = UiKit.HStack(content, "Verb " + verb, 20, TextAnchor.MiddleLeft);
+            UiKit.Size(row, 1200, 56);
+            var box = UiKit.Box(row.transform, "Chip", chip);
+            UiKit.Size(box, 56, 56);
+            var img = UiKit.Rect(box, "Icon").gameObject.AddComponent<Image>();
+            UiKit.Stretch(img.rectTransform, 6, 6, 6, 6);
+            img.sprite = icon;
+            img.color = UiKit.Paper;   // white masks would otherwise draw a sixth colour
+            img.preserveAspect = true;
+            var text = UiKit.Label(row.transform, number + "  <b>" + verb + "</b> - " + meaning, UiKit.Body, UiKit.Ink, TextAnchor.MiddleLeft);
+            UiKit.Size(text, 900, 56);
         }
 
         public void ShowRoles()

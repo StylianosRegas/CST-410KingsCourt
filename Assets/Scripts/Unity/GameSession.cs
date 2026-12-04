@@ -108,10 +108,35 @@ namespace KingsCourt.UnityLayer
                 if (queen != null) Game.AdminReveal(queen.Id);
                 if (knight != null) Game.AdminReveal(knight.Id);
             }
+            Hook();
+        }
+
+        /// <summary>A game continued from a pinned state: names come from the file, seats[0] is the local player.</summary>
+        public GameSession(PinnedState state, Pacer pacer)
+        {
+            if (state == null) throw new ArgumentException("Pinned state: the file is empty.");
+            this.pacer = pacer;
+            LocalPlayerId = 0;
+            JoinCode = NewCode(state.seed);
+            int count = state.seats == null ? 0 : state.seats.Length;
+            Seats = Enumerable.Range(0, count).Select(i => new SeatAgent(i, i != 0, state.seed * 31 + i)).ToList();
+            Game = Game.FromState(state, Seats.Cast<IPlayerAgent>().ToList());
+            Hook();
+        }
+
+        private void Hook()
+        {
             Game.Beat = pacer.Wait;
             Game.Changed += Raise;
             Game.Logged += _ => Raise();
             foreach (var s in Seats) { s.DecisionOpened += (a, d) => Raise(); s.DecisionClosed += a => Raise(); }
+        }
+
+        /// <summary>Drops this game for good: it stops at its next pause instead of playing on with bots.</summary>
+        public void Abandon()
+        {
+            Game.Beat = _ => new TaskCompletionSource<bool>().Task;
+            LeaveTable();
         }
 
         public static string NewCode(int seed)

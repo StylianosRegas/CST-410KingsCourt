@@ -2,6 +2,7 @@ using System.Linq;
 using KingsCourt.Core;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
@@ -57,6 +58,7 @@ namespace KingsCourt.UnityLayer
             Table = new GameObject("Table").AddComponent<TableView>();
             Table.gameObject.SetActive(false);
 
+            if (GetComponent<FeedbackMoments>() == null) gameObject.AddComponent<FeedbackMoments>();
             start = new StartScreen(canvas.transform, this);
             lobby = new LobbyScreen(canvas.transform, this);
             game = new GameScreen(canvas.transform, this);
@@ -74,7 +76,11 @@ namespace KingsCourt.UnityLayer
             }
         }
 
-        private void Update() { Tick(); }
+        private void Update()
+        {
+            if (Keyboard.current != null && Keyboard.current.f9Key.wasPressedThisFrame) LoadPinnedState();
+            Tick();
+        }
 
         public void Tick()
         {
@@ -255,6 +261,7 @@ namespace KingsCourt.UnityLayer
             session = null;
             game.End();
             Table.gameObject.SetActive(false);
+            if (host == null) { HostGame(); return; }   // F9 and scenarios close the room; open a new one
             if (host != null && host.Status == NetHost.State.Open) host.ReturnToLobby();
             start.Hide();
             lobby.Show();
@@ -273,6 +280,28 @@ namespace KingsCourt.UnityLayer
             seedCounter++;
             offlineCode = GameSession.NewCode(seedCounter);
             BeginWith(new GameSession(scenario.PlayerCount, 0, seedCounter, pacer, offlineCode, scenario));
+        }
+
+        /// <summary>F9: continue from Resources/pinned_state.json (offline or host only). The local player is seats[0].
+        /// A bad file leaves whatever is on screen untouched.</summary>
+        public void LoadPinnedState()
+        {
+            if (client != null) return;
+            // Phones in an open room would stay attached to the old game.
+            if (host != null && host.Status == NetHost.State.Open && host.Members.Count > 0) { game.ShowToast("Can't load a pinned state while phones are in the room."); return; }
+            GameSession loaded;
+            try
+            {
+                var file = Resources.Load<TextAsset>("pinned_state");
+                if (file == null) throw new System.ArgumentException("Resources/pinned_state.json not found.");
+                loaded = new GameSession(JsonUtility.FromJson<PinnedState>(file.text), pacer);
+            }
+            catch (System.Exception e) { game.ShowToast(e.Message); return; }
+            var old = session as GameSession;
+            if (old != null) old.Abandon();
+            DisposeNet();
+            scenarioPicker.Hide();
+            BeginWith(loaded);
         }
 
         // ------------------------------------------------------------------ lobby contents
