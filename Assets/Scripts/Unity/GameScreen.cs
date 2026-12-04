@@ -409,7 +409,7 @@ namespace KingsCourt.UnityLayer
             }
             else if (d.Type == OptionType.Card)
             {
-                Resize(Mathf.Clamp(120 + d.Cards.Count * 210, 720, 1300), 500);
+                Resize(Mathf.Clamp(120 + d.Cards.Count * 210, 980, 1300), 500);   // 940-wide prompt and subtext must fit
                 bool keep = d.Kind == ChoiceKind.KeepCard;
                 string blindNote = d.Blind ? " Mead is in effect: you're choosing blind, you can't see what it is." : "";
                 subText.text = (keep ? "You are the Trusted Advisor. Pick a card to pass to the King (two go through, one at a time)."
