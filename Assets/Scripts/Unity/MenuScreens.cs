@@ -338,13 +338,13 @@ namespace KingsCourt.UnityLayer
             UiKit.Stretch(Root);
             var card = UiKit.Box(Root, "Card", UiKit.Fade(UiKit.Paper, .98f));
             card.gameObject.AddComponent<Outline>().effectColor = UiKit.Ink;
-            UiKit.Place(card, new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(1100, 760));
+            UiKit.Place(card, new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(1100, 860));
 
             var title = UiKit.Label(card, "SETTINGS", UiKit.Title, UiKit.Dominant, TextAnchor.MiddleCenter, FontStyle.Bold);
             UiKit.Place((RectTransform)title.transform, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -24), new Vector2(800, 70));
 
             var stack = UiKit.VStack(card, "Stack", 22, TextAnchor.UpperLeft);
-            UiKit.Place((RectTransform)stack.transform, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -120), new Vector2(940, 520));
+            UiKit.Place((RectTransform)stack.transform, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -120), new Vector2(940, 620));
 
             var nameRow = UiKit.HStack(stack.transform, "NameRow", 20, TextAnchor.MiddleLeft);
             UiKit.Size(nameRow, 940, 70);
@@ -357,6 +357,8 @@ namespace KingsCourt.UnityLayer
 
             UiKit.MakeToggle(stack.transform, "Fill empty seats with bots", GameSettings.FillWithBots, on => { GameSettings.FillWithBots = on; Changed(); });
             UiKit.MakeToggle(stack.transform, "Chat (available once online chat is added)", GameSettings.ChatEnabled, on => { GameSettings.ChatEnabled = on; Changed(); });
+
+            UiKit.MakeToggle(stack.transform, "Sound effects", GameSettings.SoundOn, on => { GameSettings.SoundOn = on; Changed(); });
 
             var speedRow = UiKit.HStack(stack.transform, "SpeedRow", 20, TextAnchor.MiddleLeft);
             UiKit.Size(speedRow, 940, 70);

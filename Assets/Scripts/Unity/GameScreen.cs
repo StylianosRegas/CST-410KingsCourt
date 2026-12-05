@@ -150,7 +150,7 @@ namespace KingsCourt.UnityLayer
 
             // Toast (refused moves).
             toastRt = UiKit.Box(canvas, "Toast", UiKit.Accent);
-            UiKit.Place(toastRt, new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(0, CardView.Height + 110), new Vector2(760, 56));
+            UiKit.Place(toastRt, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(-20, -4), new Vector2(804, 78));   // over the status line, clear of every seat
             toastText = UiKit.Label(toastRt, "", UiKit.Body, UiKit.Ink, TextAnchor.MiddleCenter, FontStyle.Bold);
             UiKit.Stretch((RectTransform)toastText.transform, 10, 4, 10, 4);
             toastRt.gameObject.SetActive(false);
@@ -254,6 +254,7 @@ namespace KingsCourt.UnityLayer
         {
             if (string.IsNullOrEmpty(message)) return;
             toastText.text = message;
+            feedback.Tone(150, .16f);
             toastUntil = Time.unscaledTime + 2.6f;
             toastRt.gameObject.SetActive(true);
             toastRt.SetAsLastSibling();

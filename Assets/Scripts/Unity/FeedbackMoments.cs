@@ -34,6 +34,34 @@ namespace KingsCourt.UnityLayer
         private GameSnapshot last;
         private string lastTurn;
 
+        // ------------------------------------------------------------ sounds (short tones made in code, no audio files)
+
+        private AudioSource speaker;
+        private readonly Dictionary<int, AudioClip> tones = new Dictionary<int, AudioClip>();
+
+        public void Tone(int hz, float seconds = .09f)
+        {
+            if (!On || !GameSettings.SoundOn) return;
+            if (speaker == null)
+            {
+                if (FindAnyObjectByType<AudioListener>() == null) gameObject.AddComponent<AudioListener>();
+                speaker = gameObject.AddComponent<AudioSource>();
+                speaker.playOnAwake = false;
+            }
+            AudioClip clip;
+            if (!tones.TryGetValue(hz, out clip))
+            {
+                const int rate = 44100;
+                var data = new float[(int)(rate * seconds)];
+                for (int i = 0; i < data.Length; i++)   // sine with a short attack and a fade out, so it never clicks
+                    data[i] = Mathf.Sin(2f * Mathf.PI * hz * i / rate) * Mathf.Min(1f, i / 200f) * (1f - (float)i / data.Length) * .35f;
+                clip = AudioClip.Create("tone" + hz, data.Length, 1, rate, false);
+                clip.SetData(data, 0);
+                tones[hz] = clip;
+            }
+            speaker.PlayOneShot(clip);
+        }
+
         public static bool On { get { return Application.isPlaying && GameSettings.PaceMultiplier != 0f; } }
 
         public static string JesterText(string name) { return name + " was the Jester. The Jester wins by getting executed."; }
@@ -84,6 +112,7 @@ namespace KingsCourt.UnityLayer
         {
             if (ghost == null) return;
             ghost.gameObject.SetActive(true);
+            Tone(520);
             ghost.SetAsLastSibling();
             StartCoroutine(SendRoutine(ghost, move, scale));
         }
@@ -115,7 +144,7 @@ namespace KingsCourt.UnityLayer
             last = s;
             if (!On) return;
             string turn = s.ThronebearerId + ":" + string.Join(",", s.WaitingOn);
-            if (lastTurn != null && turn != lastTurn) StartCoroutine(Pulse());
+            if (lastTurn != null && turn != lastTurn) { StartCoroutine(Pulse()); Tone(390, .07f); }
             lastTurn = turn;
             if (before == null) return;
 
@@ -162,6 +191,7 @@ namespace KingsCourt.UnityLayer
             yield return Phase(ChoiceBefore, t => { });
             yield return Phase(ChoiceAnticipation, t => rt.anchoredPosition = Centre + new Vector2(0, 50f * t));
             Vector3 from = rt.localPosition;
+            Tone(660, .18f);
             Vector3 to = layer.InverseTransformPoint(enactedSlot.TransformPoint(enactedSlot.rect.center));
             yield return Phase(ChoiceImpact, t => { rt.localPosition = Vector3.Lerp(from, to, t * t); rt.localScale = Vector3.one * (1f + .12f * t); });
             yield return Phase(ChoiceSettle, t => rt.localScale = Vector3.one * Mathf.Lerp(1.12f, 1f, t));
@@ -185,6 +215,7 @@ namespace KingsCourt.UnityLayer
             who.alpha = 1f;
             yield return Phase(RevealBefore, t => { });
             yield return Phase(RevealAnticipation, t => dark.color = UiKit.Fade(UiKit.Ink, .7f * t));
+            Tone(180, .35f);
             yield return Phase(RevealImpact, t =>
             {
                 if (t >= .5f) { face.sprite = SpriteFactory.Icon(role); card.GetComponent<Image>().color = TableView.TeamColor(p); }
@@ -204,6 +235,7 @@ namespace KingsCourt.UnityLayer
             yield return Phase(WinBefore, t => { });
             yield return Phase(WinAnticipation, t => dark.color = UiKit.Fade(UiKit.Ink, .85f * t));
             banner.gameObject.SetActive(true);
+            Tone(880, .6f);
             yield return Phase(WinImpact, t => banner.localScale = Vector3.one * Mathf.Lerp(1.8f, 1f, t * t));
             yield return Phase(WinSettle, t => { });
         }

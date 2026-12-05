@@ -12,6 +12,7 @@ namespace KingsCourt.UnityLayer
     {
         public static bool FillWithBots { get { return GetInt("fillBots", 1) == 1; } set { SetInt("fillBots", value ? 1 : 0); } }
         public static bool ChatEnabled { get { return GetInt("chat", 0) == 1; } set { SetInt("chat", value ? 1 : 0); } }
+        public static bool SoundOn { get { return GetInt("sound", 1) == 1; } set { SetInt("sound", value ? 1 : 0); } }
         /// <summary>0 = relaxed, 1 = normal, 2 = fast (only changes how long the game pauses between steps).</summary>
         public static int Speed { get { return Mathf.Clamp(GetInt("speed", 1), 0, 2); } set { SetInt("speed", value); } }
         /// <summary>Blank = the server the page was loaded from (phones) or localhost (editor).</summary>
