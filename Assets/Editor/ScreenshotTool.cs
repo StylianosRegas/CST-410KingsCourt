@@ -28,6 +28,9 @@ namespace KingsCourt.EditorTools
             Directory.CreateDirectory(dir);
             foreach (var old in Directory.GetFiles(dir, "*.png")) File.Delete(old);
 
+            // Same balance numbers as the real build (the runtime hook does not run in edit mode).
+            BalanceConfig.Current = Resources.Load<BalanceAsset>(BalanceAsset.ResourcePath).Values;
+
             // Menus.
             var c = NewController(); c.ShowStart(); Shot(c, "01_start_screen");
             c = NewController(); c.HostGame(); Shot(c, "02_waiting_lobby");
@@ -35,7 +38,18 @@ namespace KingsCourt.EditorTools
             c = NewController(); c.ShowStart(); c.ShowHelp(); Shot(c, "04_help_round");
             c = NewController(); c.ShowStart(); c.ShowHelp(); c.HelpPanel.ShowRoles(); Shot(c, "05_help_roles");
             c = NewController(); c.ShowStart(); c.ShowHelp(); c.HelpPanel.ShowCards(); Shot(c, "06_help_cards");
+            c = NewController(); c.ShowStart("Enter the 4-letter room code."); Shot(c, "15_join_game");
+            c = NewController(); c.ShowStart(); c.ShowScenarioPicker(); Shot(c, "16_scenarios");
 
+            // In game: each kind of decision.
+            Decide("08_your_turn_play_card", d => d.Kind == ChoiceKind.PlayCard, 1, -1);
+            Decide("09_trusted_advisor_picks_cards", d => d.Kind == ChoiceKind.KeepCard && d.Cards.Count >= 3, -1, 1);
+            Decide("10_king_enacts_card", d => d.Kind == ChoiceKind.EnactCard, -1, 0);
+            Decide("11_choose_trusted_advisor", d => d.Kind == ChoiceKind.TrustedAdvisor, -1, -1);
+            Decide("12_choose_a_player", d => d.Kind == ChoiceKind.Target && d.Type == OptionType.Player, -1, -1);
+            Decide("13_use_ability", d => d.Kind == ChoiceKind.UseAbility, -1, -1);
+
+            // Captured after the others: as the first game shot its generated sprites render white.
             // In game: waiting for others, and a refused move.
             c = NewController();
             var waiting = FindWaiting(c);
@@ -46,14 +60,6 @@ namespace KingsCourt.EditorTools
                 c.GameScreen.DebugToast(refusal.Ok ? "" : refusal.Reason);
                 Shot(c, "07_waiting_and_refused_move");
             }
-
-            // In game: each kind of decision.
-            Decide("08_your_turn_play_card", d => d.Kind == ChoiceKind.PlayCard, 1, -1);
-            Decide("09_trusted_advisor_picks_cards", d => d.Kind == ChoiceKind.KeepCard && d.Cards.Count >= 3, -1, 1);
-            Decide("10_king_enacts_card", d => d.Kind == ChoiceKind.EnactCard, -1, 0);
-            Decide("11_choose_trusted_advisor", d => d.Kind == ChoiceKind.TrustedAdvisor, -1, -1);
-            Decide("12_choose_a_player", d => d.Kind == ChoiceKind.Target && d.Type == OptionType.Player, -1, -1);
-            Decide("13_use_ability", d => d.Kind == ChoiceKind.UseAbility, -1, -1);
 
             // Game over.
             c = NewController();

@@ -86,7 +86,7 @@ namespace KingsCourt.UnityLayer
         private void BuildTable()
         {
             Sprite(transform, "tableEdge", SpriteFactory.White, new Vector2(0, 0.4f), new Vector2(12.8f, 4.5f), UiKit.Ink, 0);
-            Sprite(transform, "tableTop", SpriteFactory.White, new Vector2(0, 0.4f), new Vector2(12.4f, 4.1f), UiKit.Fade(UiKit.Paper, .25f), 1);
+            Sprite(transform, "tableTop", SpriteFactory.White, new Vector2(0, 0.4f), new Vector2(12.4f, 4.1f), UiKit.Ink, 1);
             Sprite(transform, "felt", SpriteFactory.White, new Vector2(0, 0.4f), new Vector2(11.2f, 3.1f), UiKit.Secondary, 2);
 
             // Draw pile above the throne end, discard pile across from it (GDD table topology).

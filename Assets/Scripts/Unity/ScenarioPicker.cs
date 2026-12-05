@@ -17,7 +17,7 @@ namespace KingsCourt.UnityLayer
         public ScenarioPicker(Transform canvas, GameController controller)
         {
             c = controller;
-            Root = UiKit.Box(canvas, "ScenarioPicker", UiKit.Fade(UiKit.Ink, .6f));
+            Root = UiKit.Box(canvas, "ScenarioPicker", UiKit.Ink);
             UiKit.Stretch(Root);
             var card = UiKit.Box(Root, "Card", UiKit.Fade(UiKit.Paper, .98f));
             card.gameObject.AddComponent<Outline>().effectColor = UiKit.Ink;
@@ -26,7 +26,7 @@ namespace KingsCourt.UnityLayer
             var title = UiKit.Label(card, "CHOOSE A SCENARIO", UiKit.Title, UiKit.Dominant, TextAnchor.MiddleCenter, FontStyle.Bold);
             UiKit.Place((RectTransform)title.transform, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -20), new Vector2(900, 60));
 
-            var viewport = UiKit.Box(card, "Viewport", UiKit.Fade(UiKit.Ink, .05f));
+            var viewport = UiKit.Box(card, "Viewport", UiKit.Paper);
             UiKit.Stretch(viewport, 30, 90, 30, 100);
             viewport.gameObject.AddComponent<RectMask2D>();
             var content = UiKit.Rect(viewport, "Content");
@@ -43,7 +43,8 @@ namespace KingsCourt.UnityLayer
 
             foreach (var scenario in ScenarioCatalog.All)
             {
-                var row = UiKit.Box(content, "Scenario " + scenario.Id, UiKit.Fade(UiKit.Ink, .06f));
+                var row = UiKit.Box(content, "Scenario " + scenario.Id, UiKit.Paper);
+                row.gameObject.AddComponent<Outline>().effectColor = UiKit.Ink;
                 UiKit.Size(row, 1300, 150);
                 var head = UiKit.Label(row, scenario.DisplayName + "   (" + scenario.PlayerCount + "p, " + scenario.Experience + ")", UiKit.Body, UiKit.Dominant, TextAnchor.UpperLeft, FontStyle.Bold);
                 UiKit.Stretch((RectTransform)head.transform, 20, 104, 220, 10);

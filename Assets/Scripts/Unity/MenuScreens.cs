@@ -76,7 +76,7 @@ namespace KingsCourt.UnityLayer
         public CodePad(Transform canvas, GameController controller)
         {
             c = controller;
-            Root = UiKit.Box(canvas, "CodePad", UiKit.Fade(UiKit.Ink, .6f));
+            Root = UiKit.Box(canvas, "CodePad", UiKit.Ink);
             UiKit.Stretch(Root);
             var card = UiKit.Box(Root, "Card", UiKit.Fade(UiKit.Paper, .98f));
             card.gameObject.AddComponent<Outline>().effectColor = UiKit.Ink;
@@ -313,7 +313,7 @@ namespace KingsCourt.UnityLayer
             for (int i = 0; i < info.Rows.Count; i++)
             {
                 bool you = i == info.YouRow;
-                var row = UiKit.Box(seatList, "Seat " + i, you ? UiKit.Accent : UiKit.Fade(UiKit.Ink, .06f));
+                var row = UiKit.Box(seatList, "Seat " + i, you ? UiKit.Accent : UiKit.Paper);
                 UiKit.Size(row, 840, 58);
                 var t = UiKit.Label(row, (i + 1) + ".   " + info.Rows[i], UiKit.Body, UiKit.Ink, TextAnchor.MiddleLeft, you ? FontStyle.Bold : FontStyle.Normal);
                 UiKit.Stretch((RectTransform)t.transform, 20, 0, 10, 0);
@@ -334,7 +334,7 @@ namespace KingsCourt.UnityLayer
         public SettingsPanel(Transform canvas, Action onChanged)
         {
             this.onChanged = onChanged;
-            Root = UiKit.Box(canvas, "SettingsPanel", UiKit.Fade(UiKit.Ink, .6f));
+            Root = UiKit.Box(canvas, "SettingsPanel", UiKit.Ink);
             UiKit.Stretch(Root);
             var card = UiKit.Box(Root, "Card", UiKit.Fade(UiKit.Paper, .98f));
             card.gameObject.AddComponent<Outline>().effectColor = UiKit.Ink;

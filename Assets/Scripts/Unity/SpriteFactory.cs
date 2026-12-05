@@ -373,7 +373,7 @@ namespace KingsCourt.UnityLayer
         private static Sprite Get(string key, Func<Sprite> make)
         {
             Sprite s;
-            if (cache.TryGetValue(key, out s) && s != null) return s;
+            if (cache.TryGetValue(key, out s) && s != null && s.texture != null) return s;
             s = make();
             cache[key] = s;
             return s;

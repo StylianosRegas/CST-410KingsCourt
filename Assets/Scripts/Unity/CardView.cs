@@ -27,6 +27,7 @@ namespace KingsCourt.UnityLayer
 
         public ActionCard Card { get; private set; }
         public int Index;
+        public bool Flat;   // decision panel: no lift or growth, so a selected card cannot cover the instruction line
         public event Action<CardView> Clicked;
 
         [SerializeField] private RectTransform visual;
@@ -165,7 +166,7 @@ namespace KingsCourt.UnityLayer
             artBg.color = UiKit.Fade(catColor, .18f);
             artIcon.sprite = SpriteFactory.CategoryIcon(cat);
             artIcon.color = catColor;
-            typeLabel.text = cat.ToString().ToUpperInvariant();
+            typeLabel.text = cat == CardCategory.Seats ? "SWAP" : cat == CardCategory.NextRound ? "NEXT ROUND" : cat.ToString().ToUpperInvariant();   // player-aid words
             effectLabel.text = card.Text;
             footerLabel.text = "#" + card.Id;
         }
@@ -182,8 +183,8 @@ namespace KingsCourt.UnityLayer
 
         private void Apply(float k)
         {
-            float targetLift = selected ? 52f : (hover && playable ? 22f : 0f);
-            float targetScale = selected ? 1.10f : (hover && playable ? 1.07f : 1f);
+            float targetLift = Flat ? 0f : selected ? 52f : (hover && playable ? 22f : 0f);
+            float targetScale = Flat ? 1f : selected ? 1.10f : (hover && playable ? 1.07f : 1f);
             lift = Mathf.Lerp(lift, targetLift, k);
             scale = Mathf.Lerp(scale, targetScale, k);
             visual.anchoredPosition = new Vector2(0, lift);

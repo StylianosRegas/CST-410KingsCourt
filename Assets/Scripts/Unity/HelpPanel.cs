@@ -16,7 +16,7 @@ namespace KingsCourt.UnityLayer
 
         public HelpPanel(Transform canvas)
         {
-            Root = UiKit.Box(canvas, "HelpPanel", UiKit.Fade(UiKit.Ink, .6f));
+            Root = UiKit.Box(canvas, "HelpPanel", UiKit.Ink);
             UiKit.Stretch(Root);
             var card = UiKit.Box(Root, "Card", UiKit.Fade(UiKit.Paper, .98f));
             card.gameObject.AddComponent<Outline>().effectColor = UiKit.Ink;
@@ -32,7 +32,7 @@ namespace KingsCourt.UnityLayer
             UiKit.MakeButton(tabs.transform, "Cards", UiKit.Ink, () => ShowCards(), UiKit.Body, new Vector2(260, 56));
 
             // Scrollable content area.
-            var viewport = UiKit.Box(card, "Viewport", UiKit.Fade(UiKit.Ink, .05f));
+            var viewport = UiKit.Box(card, "Viewport", UiKit.Paper);
             UiKit.Stretch(viewport, 30, 90, 30, 170);
             viewport.gameObject.AddComponent<RectMask2D>();
             content = UiKit.Rect(viewport, "Content");

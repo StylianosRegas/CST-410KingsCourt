@@ -423,6 +423,7 @@ namespace KingsCourt.UnityLayer
                 {
                     var cv = CardView.Create(panelBody, "PanelCard");
                     cv.Index = i;
+                    cv.Flat = true;
                     cv.Set(d.Cards[i], d.Blind);
                     cv.Clicked += OnPanelCardClick;
                     var rt = (RectTransform)cv.transform;
@@ -595,7 +596,7 @@ namespace KingsCourt.UnityLayer
 
         private void BuildAdminPanel()
         {
-            adminPanel = UiKit.Box(Root, "AdminPanel", UiKit.Fade(UiKit.Ink, .6f));
+            adminPanel = UiKit.Box(Root, "AdminPanel", UiKit.Ink);
             UiKit.Stretch(adminPanel);
             var card = UiKit.Box(adminPanel, "Card", UiKit.Fade(UiKit.Paper, .98f));
             card.gameObject.AddComponent<Outline>().effectColor = UiKit.Ink;
@@ -604,7 +605,7 @@ namespace KingsCourt.UnityLayer
             var title = UiKit.Label(card, "ADMIN CHEATS", UiKit.Title, UiKit.Dominant, TextAnchor.MiddleCenter, FontStyle.Bold);
             UiKit.Place((RectTransform)title.transform, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -20), new Vector2(900, 60));
 
-            var viewport = UiKit.Box(card, "Viewport", UiKit.Fade(UiKit.Ink, .05f));
+            var viewport = UiKit.Box(card, "Viewport", UiKit.Paper);
             UiKit.Place(viewport, new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(0, 30), new Vector2(1440, 760));
             viewport.gameObject.AddComponent<RectMask2D>();
             var content = UiKit.Rect(viewport, "Content");
