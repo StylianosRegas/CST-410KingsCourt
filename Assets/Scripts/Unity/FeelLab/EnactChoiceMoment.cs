@@ -10,8 +10,8 @@ namespace KingsCourt.UnityLayer.FeelLab
         [SerializeField] private CardView chosen;
         [SerializeField] private CardView rejected;
 
-        private static readonly Vector2 ChosenHome = new Vector2(-190, -170);
-        private static readonly Vector2 RejectedHome = new Vector2(190, -170);
+        private static readonly Vector2 ChosenHome = new Vector2(-330, -170);
+        private static readonly Vector2 RejectedHome = new Vector2(330, -170);
         private static readonly Vector2 Slot = new Vector2(0, 130);
         private CanvasGroup rejectedFade;
         private Text caption;
@@ -24,7 +24,7 @@ namespace KingsCourt.UnityLayer.FeelLab
             b = deck.Find(c => c.Effect == ActionEffect.ForceReveal);
 
             var slot = UiKit.Box(stage, "EnactedSlot", new Color(0, 0, 0, .28f));
-            UiKit.Place(slot, new Vector2(.5f, .5f), new Vector2(.5f, .5f), Slot, new Vector2(240, 330));
+            UiKit.Place(slot, new Vector2(.5f, .5f), new Vector2(.5f, .5f), Slot, new Vector2(300, 400)); // larger than the card, so the card visibly lands inside it
             UiKit.Stretch((RectTransform)UiKit.Label(slot, "ENACTED", 30, new Color(1, 1, 1, .35f)).transform);
             slot.SetAsFirstSibling();
 
@@ -64,12 +64,12 @@ namespace KingsCourt.UnityLayer.FeelLab
                     rejectedFade.alpha = Mathf.Lerp(1f, .3f, k); // the other card fades back but does not move
                     break;
                 case FeelPhase.Impact:
-                    rt.anchoredPosition = Vector2.Lerp(ChosenHome, Slot + new Vector2(0, -52), EaseOut(k));
+                    caption.text = "THE KING ENACTS: Execute an advisor"; // the prompt goes once the choice is made
+                    rt.anchoredPosition = Vector2.Lerp(ChosenHome, Slot + new Vector2(0, -78), EaseOut(k));
                     rt.localScale = Vector3.one * Mathf.Lerp(1.15f, 1.28f, EaseOut(k));
                     break;
                 case FeelPhase.Settle:
                     rt.localScale = Vector3.one * Mathf.Lerp(1.28f, 1.15f, EaseOut(k));
-                    caption.text = "THE KING ENACTS: Execute an advisor";
                     break;
             }
         }
